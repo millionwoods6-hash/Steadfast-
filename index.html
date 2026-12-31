@@ -1,0 +1,4314 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Steadfast — Salah, Tasbih & Quran RPG</title>
+  <style>
+    :root {
+      --bg-deep: #022c22;
+      --bg-mid: #064e3b;
+      --bg-card: rgba(6, 78, 59, 0.72);
+      --bg-card-solid: #065f46;
+      --border: rgba(110, 231, 183, 0.22);
+      --text: #ecfdf5;
+      --muted: #a7f3d0;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --gold: #f59e0b;
+      --gold-soft: #fde68a;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+        linear-gradient(180deg, #064e3b 0%, #022c22 60%, #011f18 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .geo-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.07;
+      background-image:
+        linear-gradient(30deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7),
+        linear-gradient(150deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7),
+        linear-gradient(30deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7),
+        linear-gradient(150deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7);
+      background-size: 48px 84px;
+      background-position: 0 0, 0 0, 24px 42px, 24px 42px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 14px 92px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-gold {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(120, 53, 15, 0.38));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 1.15rem; font-weight: 700; }
+    h3 { font-size: 0.95rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .tiny { color: var(--muted); font-size: 0.75rem; opacity: 0.85; }
+    .gold-text { color: var(--gold-soft); }
+
+    .row { display: flex; align-items: center; gap: 10px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(110, 231, 183, 0.5);
+      color: #022c22;
+      font-weight: 800;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: rgba(253, 230, 138, 0.6);
+      color: #1f1300;
+      font-weight: 800;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+    .btn-pill { border-radius: 999px; }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 44, 34, 0.75);
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent-bright); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--muted);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+    }
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--gold-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Animated Avatar */
+    .avatar-stage {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 2px solid rgba(253, 230, 138, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+    }
+    .avatar-stage.sm { width: 46px; height: 46px; border-radius: 14px; border-width: 1.5px; }
+    .avatar-svg {
+      width: 76%;
+      height: 76%;
+      animation: avatarBob 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .avatar-stage.anim-bounce .avatar-svg { animation: avatarBounce 0.45s ease; }
+    .avatar-stage.anim-celebrate .avatar-svg { animation: avatarCelebrate 0.65s ease; }
+    .avatar-stage.anim-sway .avatar-svg { animation: avatarSway 0.65s ease; }
+    .avatar-stage.anim-wave .avatar-svg { animation: avatarWave 0.7s ease; }
+
+    @keyframes avatarBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+    @keyframes avatarBounce {
+      0% { transform: scale(1); }
+      35% { transform: translateY(-10px) scale(1.1); }
+      65% { transform: translateY(2px) scale(0.95); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes avatarCelebrate {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-14px) rotate(-8deg) scale(1.12); }
+      55% { transform: translateY(-10px) rotate(8deg) scale(1.12); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    @keyframes avatarSway {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-9deg); }
+      75% { transform: rotate(9deg); }
+    }
+    @keyframes avatarWave {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.08); }
+      45% { transform: rotate(12deg) scale(1.08); }
+      70% { transform: rotate(-8deg) scale(1.04); }
+    }
+
+    .av-pet { transform-box: fill-box; transform-origin: center bottom; animation: petHop 1.6s ease-in-out infinite; }
+    @keyframes petHop { 50% { transform: translateY(-3px) rotate(8deg); } }
+    .avatar-stage.anim-dance .avatar-svg { animation: avatarDance 1.6s ease-in-out; }
+    @keyframes avatarDance {
+      15% { transform: translateX(-9px) rotate(-14deg); }
+      30% { transform: translateX(9px) rotate(14deg); }
+      45% { transform: translateY(-12px) scale(1.1); }
+      60% { transform: rotateY(360deg); }
+      80% { transform: translateX(-6px) rotate(-10deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .av-pet, .avatar-stage.anim-dance .avatar-svg { animation: none !important; } }
+
+    /* Moving character parts */
+    .av-body, .av-head, .av-arm, .av-eyes, .av-star {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .av-body { transform-origin: center bottom; animation: avBreathe 2.4s ease-in-out infinite; }
+    .av-head { transform-origin: center bottom; animation: avLook 5s ease-in-out infinite; }
+    .av-eyes { animation: avBlink 4s infinite; }
+    .av-arm  { transform-origin: left bottom; animation: avIdleWave 4.5s ease-in-out infinite; }
+    .av-star { animation: avTwinkle 1.8s ease-in-out infinite; }
+    .avatar-stage.anim-wave .av-arm,
+    .avatar-stage.anim-celebrate .av-arm { animation: avBigWave 0.7s ease-in-out; }
+
+    @keyframes avBreathe { 50% { transform: scale(1.04, 1.07); } }
+    @keyframes avLook {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-7deg); }
+      70% { transform: rotate(7deg); }
+    }
+    @keyframes avBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes avIdleWave {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      68% { transform: rotate(-28deg); }
+      76% { transform: rotate(12deg); }
+      84% { transform: rotate(-22deg); }
+    }
+    @keyframes avBigWave {
+      0%, 100% { transform: rotate(0deg); }
+      20%, 60% { transform: rotate(-40deg); }
+      40%, 80% { transform: rotate(18deg); }
+    }
+    @keyframes avTwinkle { 50% { transform: scale(0.5); opacity: 0.4; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .av-body, .av-head, .av-arm, .av-eyes, .av-star,
+      .avatar-stage .av-arm { animation: none !important; }
+      .avatar-svg,
+      .avatar-stage.anim-bounce .avatar-svg,
+      .avatar-stage.anim-celebrate .avatar-svg,
+      .avatar-stage.anim-sway .avatar-svg,
+      .avatar-stage.anim-wave .avatar-svg {
+        animation: none !important;
+      }
+    }
+
+    /* Checklist & Prayer Rows */
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(2, 44, 34, 0.52);
+      border: 1px solid rgba(110, 231, 183, 0.14);
+      gap: 10px;
+    }
+    .check-row.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    /* Tasbih Circle Button */
+    .tasbih-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0 4px;
+    }
+    .tasbih-btn {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 999px;
+      border: 3px solid rgba(52, 211, 153, 0.65);
+      background: radial-gradient(circle at 35% 30%, #059669, #064e3b 65%, #022c22 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow:
+        0 0 0 8px rgba(16, 185, 129, 0.12),
+        0 18px 36px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+    .tasbih-btn:active {
+      transform: scale(0.95);
+    }
+    .tasbih-btn * {
+      pointer-events: none;
+    }
+    .tasbih-ring {
+      position: absolute;
+      inset: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      transform: rotate(-90deg);
+    }
+    .tasbih-ar {
+      font-size: 1.45rem;
+      font-weight: 700;
+      direction: rtl;
+      margin-bottom: 4px;
+      color: var(--gold-soft);
+    }
+    .tasbih-count {
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .tasbih-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Progress Bar */
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: rgba(2, 44, 34, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(110, 231, 183, 0.18);
+    }
+    .progress > div {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(2, 44, 34, 0.94);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .nav-btn .ico { font-size: 1.1rem; line-height: 1; }
+    .nav-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--text);
+    }
+
+    /* Views & Overlays */
+    .hidden { display: none !important; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(1, 20, 15, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #065f46;
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(2, 44, 34, 0.55);
+      border: 1px solid rgba(110, 231, 183, 0.14);
+      gap: 10px;
+    }
+    .rank-row.me {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+    .arabic {
+      direction: rtl;
+      font-size: 1.25rem;
+      line-height: 1.8;
+      color: var(--gold-soft);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="geo-pattern"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ONBOARDING SCREEN -->
+  <div id="onboarding" class="app-shell hidden">
+    <div class="card card-gold" style="text-align:center;">
+      <div class="badge badge-gold" style="margin-bottom:8px;">🌙 Steadfast • Edmonton</div>
+      <h1>Customize Your Character</h1>
+      <p class="muted" style="margin-top:6px;">Pick your look, proper name, and personal quote before starting your daily Salah &amp; Tasbih journey.</p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:center; margin-bottom:14px;">
+        <div id="obAvatarPreview" class="avatar-stage" title="Tap to wave"></div>
+      </div>
+
+      <div class="stack">
+        <div>
+          <label class="tiny" for="obName">Nickname / Display Name</label>
+          <input id="obName" class="input" type="text" maxlength="24" placeholder="e.g., Ayyad, Yusuf T., Amina S." />
+          <div class="wrap" style="margin-top:6px;" id="nameSuggestions"></div>
+        </div>
+
+        <div>
+          <label class="tiny" for="obQuote">Personal Quote / Intention</label>
+          <input id="obQuote" class="input" type="text" maxlength="60" placeholder="e.g., Consistency over perfection" />
+        </div>
+
+        <div>
+          <div class="tiny" style="margin-bottom:6px;">Character Silhouette</div>
+          <div class="wrap" id="obSilhouettes"></div>
+        </div>
+
+        <div>
+          <div class="tiny" style="margin-bottom:6px;">Color Palette</div>
+          <div class="wrap" id="obPalettes"></div>
+        </div>
+
+        <div>
+          <div class="tiny" style="margin-bottom:6px;">Background Pattern</div>
+          <div class="wrap" id="obPatterns"></div>
+        </div>
+
+        <div id="obExtras" class="stack"></div>
+        <button id="obRandomBtn" type="button" class="btn">🎲 Surprise Me</button>
+
+        <button id="obSaveBtn" type="button" class="btn btn-primary" style="margin-top:6px; width:100%;">Start My Journey</button>
+        <button id="obSkipBtn" type="button" class="btn btn-sm" style="width:100%;">Skip for now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="app-shell hidden">
+    <!-- Top Header -->
+    <div class="between" style="margin-bottom:12px;">
+      <div>
+        <div class="row" style="gap:6px;">
+          <h2 style="letter-spacing:-0.01em;">Steadfast</h2>
+          <span id="plusBadge" class="badge badge-gold hidden">★ Plus</span>
+        </div>
+        <div class="tiny" id="headerSub">Edmonton • ISNA Method</div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span class="badge badge-gold" id="xpBadge">0 XP</span>
+        <span class="badge" id="streakBadge">🔥 0d</span>
+      </div>
+    </div>
+
+    <!-- TAB: HOME -->
+    <section id="tab-home" class="tab-view">
+      <div class="card card-gold">
+        <div class="row" style="align-items:flex-start;">
+          <div id="homeAvatar" class="avatar-stage" title="Tap to animate"></div>
+          <div style="flex:1; min-width:0;">
+            <div class="between">
+              <h2 id="homeName">Traveler</h2>
+              <button id="editAvatarBtn" type="button" class="btn btn-sm">Edit</button>
+            </div>
+            <p class="muted" id="homeQuote" style="margin-top:4px; font-style:italic;">"Consistency over perfection"</p>
+            <div class="wrap" style="margin-top:8px;">
+              <span class="badge" id="tierBadge">Seeker</span>
+              <span class="badge badge-gold hidden" id="readyBadge">Ready for Salah ✨</span>
+              <button id="waveBtn" type="button" class="btn btn-sm">👋 Wave</button>
+              <button id="danceBtn" type="button" class="btn btn-sm">💃 Dance</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Prayer sky -->
+      <div class="card" id="skyCard">
+        <div style="position:relative; height:54px;" aria-hidden="true">
+          <span id="skyOrb" style="position:absolute; font-size:1.8rem; line-height:1;"></span>
+        </div>
+        <div class="tiny">Next Salah</div>
+        <h2 id="nextPrayerName">—</h2>
+        <div class="gold-text" id="countdownLine" style="font-weight:800;"></div>
+        <div class="tiny" id="sunriseLine"></div>
+        <button id="triggerLockBtn" type="button" class="btn btn-gold btn-sm" style="width:100%; margin-top:10px;">⏳ 5-Min Focus Timer</button>
+        <button id="alertBtn" type="button" class="btn btn-sm" style="width:100%; margin-top:8px;"></button>
+        <div class="tiny" style="margin-top:6px;">Keep Steadfast open for alerts. It can't lock your phone.</div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h3 id="levelTitle">Level 1</h3>
+          <span class="tiny" id="levelNext"></span>
+        </div>
+        <div class="progress" style="margin-top:8px;"><div id="levelBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;">🎯 Today's Quests</h3>
+        <div id="questList" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h3>📅 This Week</h3>
+          <button id="excusedDayBtn" type="button" class="btn btn-sm"></button>
+        </div>
+        <div id="weekStrip" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center;"></div>
+        <p class="tiny" id="weekNote" style="margin-top:8px;"></p>
+      </div>
+
+      <!-- Getting Ready for Salah -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div>
+            <h3>Getting Ready for Salah</h3>
+            <div class="tiny">Complete all 4 for +20 XP &amp; Ready badge</div>
+          </div>
+          <span class="badge" id="prepProgressBadge">0 / 4</span>
+        </div>
+        <div id="prepList" class="stack"></div>
+      </div>
+
+      <!-- Daily 5 Prayers -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div>
+            <h3>Daily Salah Check-In</h3>
+            <div class="tiny">+25 XP per prayer • Bonus for all 5</div>
+          </div>
+          <span class="badge" id="salahCountBadge">0 / 5</span>
+        </div>
+        <div id="salahList" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="tab-play" class="tab-view hidden">
+      <div class="card card-gold" style="text-align:center;">
+        <div class="between">
+          <h3>🌙 Date Catch</h3>
+          <span class="badge badge-gold" id="gameBest">Best 0</span>
+        </div>
+        <p class="tiny" style="margin:4px 0 8px;">Slide to catch dates 🌴 and stars ⭐. Dodge rocks 🪨. 30 seconds! Score 25 for +10 XP once a day.</p>
+        <canvas id="gameCanvas" width="300" height="360" style="width:100%; max-width:300px; border-radius:14px; background:#011f18; touch-action:none;" aria-label="Date Catch game. Use arrow keys or slide to move."></canvas>
+        <button id="gameStartBtn" type="button" class="btn btn-gold" style="width:100%; margin-top:8px;">▶ Play</button>
+      </div>
+      <div class="card card-gold" style="text-align:center;">
+        <h3>🌴 Your Garden</h3>
+        <div class="tiny">Grows with every 50 XP. Tap a plant!</div>
+        <div id="garden" style="display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-top:10px; font-size:1.7rem;"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h3>🧠 Quick Quiz</h3>
+          <span class="badge" id="quizScore"></span>
+        </div>
+        <p id="quizQ" style="margin-bottom:10px;"></p>
+        <div id="quizChoices" class="wrap"></div>
+        <p id="quizMsg" class="tiny" aria-live="polite" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h3>🏅 Badges</h3>
+          <span class="badge" id="badgeCount"></span>
+        </div>
+        <div id="badgeGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB: TASBIH -->
+    <section id="tab-tasbih" class="tab-view hidden">
+      <div class="card" style="text-align:center;">
+        <h2>Interactive Tasbih</h2>
+        <p class="tiny" style="margin-top:4px;">Tap the circle or press Space • +1 XP/tap (daily cap: 300 XP)</p>
+        <div class="wrap" style="justify-content:center; margin-top:12px;" id="tasbihPhrases"></div>
+
+        <div class="tasbih-wrap">
+          <button id="tasbihTapBtn" type="button" class="tasbih-btn" aria-label="Tap Tasbih">
+            <svg class="tasbih-ring" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4" />
+              <circle id="tasbihRingProgress" cx="50" cy="50" r="46" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" />
+            </svg>
+            <div id="tasbihArabic" class="tasbih-ar">سُبْحَانَ اللَّهِ</div>
+            <div id="tasbihCount" class="tasbih-count">0</div>
+            <div id="tasbihTarget" class="tasbih-label">SubhanAllah • 0 / 33</div>
+          </button>
+
+          <div class="wrap" style="justify-content:center;">
+            <button id="tasbihReset" type="button" class="btn btn-sm">Reset</button>
+            <button id="tasbihSoundToggle" type="button" class="btn btn-sm">🔊 Sound: On</button>
+          </div>
+          <div class="tiny" id="tasbihStats">Today: 0 taps • Total: 0 taps</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: QURAN -->
+    <section id="tab-quran" class="tab-view hidden">
+      <div class="card card-gold">
+        <div class="between">
+          <div>
+            <h2>Quran Reading Tracker</h2>
+            <p class="tiny" style="margin-top:3px;">Every page read earns <strong class="gold-text">+30 XP</strong></p>
+          </div>
+          <span class="badge badge-gold" id="quranPageBadge">0 / 604</span>
+        </div>
+        <div class="progress" style="margin:12px 0 8px;">
+          <div id="quranProgressBar" style="width:0%"></div>
+        </div>
+        <div class="between">
+          <span class="tiny" id="quranPercent">0.0% complete</span>
+          <a href="https://www.quranlink.org/" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="text-decoration:none;">📖 Read on QuranLink</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between; flex-wrap:wrap;">
+          <button id="quranAddPageBtn" type="button" class="btn btn-primary" style="flex:1;">+1 Page Read (+30 XP)</button>
+          <button id="quranUndoBtn" type="button" class="btn">Undo</button>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <input id="quranJumpInput" class="input" type="number" min="0" max="604" placeholder="Jump to page (0–604)" />
+          <button id="quranJumpBtn" type="button" class="btn btn-sm">Go</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h3 id="readerTitle">Quran Page</h3>
+          <button id="readerMineBtn" type="button" class="btn btn-sm">My next page</button>
+        </div>
+        <div id="readerStatus" class="tiny" aria-live="polite"></div>
+        <div id="readerText" class="arabic" lang="ar" style="font-size:1.6rem; line-height:2.4; text-align:justify;"></div>
+        <div class="between" style="margin-top:12px;">
+          <button id="readerNextBtn" type="button" class="btn btn-sm">◀ Next</button>
+          <button id="readerPrevBtn" type="button" class="btn btn-sm">Previous ▶</button>
+        </div>
+        <div class="tiny" style="margin-top:8px;">Uthmani text from alquran.cloud • needs internet</div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Recent Reading Log</h3>
+        <div id="quranLog" class="stack">
+          <div class="tiny">No pages logged yet. Tap "+1 Page Read" after reading on QuranLink!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ADHKAR -->
+    <section id="tab-adhkar" class="tab-view hidden">
+      <div class="card">
+        <div class="between">
+          <h2>Morning &amp; Night Adhkar</h2>
+          <button id="adhkarResetBtn" type="button" class="btn btn-sm">Reset Today</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button id="adhkarMorningTab" type="button" class="btn btn-primary" style="flex:1;">☀️ Morning</button>
+          <button id="adhkarNightTab" type="button" class="btn" style="flex:1;">🌙 Night</button>
+        </div>
+      </div>
+      <div id="adhkarList" class="stack"></div>
+    </section>
+
+    <!-- TAB: RANKS -->
+    <section id="tab-ranks" class="tab-view hidden">
+      <div class="card card-gold">
+        <div class="between">
+          <div>
+            <h2>Practice League</h2>
+            <p class="tiny" style="margin-top:2px;">Other players are samples, not real people</p>
+          </div>
+          <span class="badge badge-gold" id="myRankBadge">Rank #—</span>
+        </div>
+      </div>
+      <div id="rankList" class="stack"></div>
+    </section>
+
+    <!-- TAB: PLUS & PRIVACY -->
+    <section id="tab-plus" class="tab-view hidden">
+      <div class="card card-gold">
+        <div class="between">
+          <div>
+            <h2>Steadfast Plus</h2>
+            <p class="muted" style="margin-top:4px;">Support development for just <strong>$0.99/year</strong>. Core Salah, Tasbih &amp; Focus Timer stay free forever.</p>
+          </div>
+          <span class="badge badge-gold">$0.99/yr</span>
+        </div>
+        <div class="tiny" style="margin-top:12px;">Planned features:</div>
+        <ul class="muted" style="margin:4px 0 12px; padding-left:18px; line-height:1.6;">
+          <li>4 monthly Streak Shields (travel/illness)</li>
+          <li>Unlimited Private Friend &amp; Family Circles</li>
+          <li>Exclusive geometric themes &amp; avatar auras</li>
+          <li>Yearly prayer consistency heatmap</li>
+        </ul>
+        <button id="togglePlusBtn" type="button" class="btn btn-gold" style="width:100%;">Get Plus $0.99/year (demo)</button>
+        <p class="tiny" style="margin-top:8px;">Payments aren't set up yet. This only shows the Plus badge.</p>
+      </div>
+
+      <div class="card">
+        <h3>Prayer Time Settings</h3>
+        <label class="tiny" for="methodSelect">Calculation method</label>
+        <select id="methodSelect" class="input" style="margin:6px 0 12px;">
+          <option value="mwl">Muslim World League (18° / 17°)</option>
+          <option value="isna">ISNA (15° / 15°)</option>
+        </select>
+        <label class="tiny" for="asrSelect">Asr calculation</label>
+        <select id="asrSelect" class="input" style="margin:6px 0 12px;">
+          <option value="standard">Standard (Shafi'i, Maliki, Hanbali)</option>
+          <option value="hanafi">Hanafi</option>
+        </select>
+        <div class="wrap">
+          <button id="useLocationBtn" type="button" class="btn btn-sm">📍 Use my location</button>
+          <button id="useEdmontonBtn" type="button" class="btn btn-sm">Use Edmonton</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>About Our Information</h3>
+        <p class="tiny" style="margin-top:6px; line-height:1.6;">Prayer times are calculated on your device using the method chosen above, with an angle-based rule for long summer twilight. Iqamah ranges are a one-week snapshot from Dec 30, 2026, not a live mosque feed. Mosques may differ by a few minutes or more, so check with your local masjid.<br><br>Quran text is loaded from alquran.cloud. Adhkar shown are short forms or opening phrases; check a trusted book or scholar for full wording.</p>
+      </div>
+
+      <div class="card">
+        <h3>Privacy &amp; Auto-Delete</h3>
+        <p class="tiny" style="margin:4px 0 10px;">Your progress is saved on this device only. Opening a Quran page requests it from alquran.cloud.</p>
+        <label class="tiny" for="autoDeleteSelect">Auto-Delete Inactive Data</label>
+        <select id="autoDeleteSelect" class="input" style="margin:6px 0 12px;">
+          <option value="off">Off (Keep until I delete)</option>
+          <option value="7">After 7 days of inactivity</option>
+          <option value="30">After 30 days of inactivity</option>
+        </select>
+        <button id="openDeleteModalBtn" type="button" class="btn btn-danger" style="width:100%;">🗑️ Delete My Data / Reset Account</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5-MINUTE SALAH LOCK OVERLAY -->
+  <div id="lockOverlay" class="overlay hidden">
+    <div style="width:100%; max-width:420px; text-align:center;">
+      <div class="badge badge-gold" style="margin-bottom:10px;">⏳ Focus Timer</div>
+      <h1 id="lockPrayerTitle">Time for Asr</h1>
+      <div id="lockTimer" style="font-size:3.6rem; font-weight:900; margin:12px 0; color:#fde68a; letter-spacing:2px;">05:00</div>
+      <p class="muted" style="margin-bottom:16px;">Pause distractions for 5 minutes after Adhan. Do Dhikr below while you prepare.</p>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="tasbih-wrap" style="padding:4px 0;">
+          <button id="lockTasbihBtn" type="button" class="btn btn-primary btn-pill" style="padding:16px 32px; font-size:1.1rem;">
+            Tap Tasbih (<span id="lockTasbihCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="wrap" style="justify-content:center;">
+        <button id="lockExcusedBtn" type="button" class="btn btn-sm">✈️ Excused / Travel</button>
+        <button id="lockUnlockEarlyBtn" type="button" class="btn btn-danger btn-sm">End Early (-15 XP)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="card" style="width:100%; max-width:360px; text-align:center;">
+      <h2>Delete All Local Data?</h2>
+      <p class="muted" style="margin:8px 0 16px;">This resets your avatar, XP, prayers, Tasbih, Quran pages, and Adhkar back to zero.</p>
+      <div class="row">
+        <button id="cancelDeleteBtn" type="button" class="btn" style="flex:1;">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger" style="flex:1;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="home"><span class="ico">🏠</span>Home</button>
+      <button type="button" class="nav-btn" data-tab="play"><span class="ico">🎮</span>Play</button>
+      <button type="button" class="nav-btn" data-tab="tasbih"><span class="ico">📿</span>Tasbih</button>
+      <button type="button" class="nav-btn" data-tab="quran"><span class="ico">📖</span>Quran</button>
+      <button type="button" class="nav-btn" data-tab="adhkar"><span class="ico">🤲</span>Adhkar</button>
+      <button type="button" class="nav-btn" data-tab="ranks"><span class="ico">🏆</span>Ranks</button>
+      <button type="button" class="nav-btn" data-tab="plus"><span class="ico">⚙️</span>Plus</button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "steadfast_rpg_v3";
+
+    const SILHOUETTES = [
+      { id: "hoodie", label: "Hoodie", icon: "🧥" },
+      { id: "thobe", label: "Thobe", icon: "🕌" },
+      { id: "abaya", label: "Abaya", icon: "🌙" },
+      { id: "hijab", label: "Hijab", icon: "✨" },
+      { id: "kufi", label: "Kufi", icon: "🧢" },
+      { id: "crescent", label: "Crescent", icon: "☪️" }
+    ];
+
+    const PALETTES = [
+      { id: "emerald", label: "Emerald", bg: "linear-gradient(135deg,#059669,#022c22)", fg: "#ecfdf5" },
+      { id: "midnight", label: "Midnight", bg: "linear-gradient(135deg,#1e3a8a,#0f172a)", fg: "#e0f2fe" },
+      { id: "gold", label: "Sand Gold", bg: "linear-gradient(135deg,#d97706,#451a03)", fg: "#fef3c7" },
+      { id: "teal", label: "Deep Teal", bg: "linear-gradient(135deg,#0d9488,#042f2e)", fg: "#ccfbf1" },
+      { id: "slate", label: "Slate", bg: "linear-gradient(135deg,#475569,#0f172a)", fg: "#f1f5f9" },
+      { id: "plum", label: "Plum", bg: "linear-gradient(135deg,#7e22ce,#2e1065)", fg: "#f3e8ff" },
+      { id: "rose", label: "Rose", bg: "linear-gradient(135deg,#be185d,#4c0519)", fg: "#ffe4e6" },
+      { id: "sky", label: "Sky", bg: "linear-gradient(135deg,#0284c7,#082f49)", fg: "#e0f2fe" }
+    ];
+
+    const PATTERNS = [
+      { id: "solid", label: "Clean" },
+      { id: "stars", label: "Stars" },
+      { id: "tile", label: "Tile" },
+      { id: "glow", label: "Glow" }
+    ];
+
+    const EXTRAS = {
+      skin:    { title: "Skin Tone", items: [["match","Match palette"],["light","Light"],["tan","Tan"],["brown","Brown"],["deep","Deep"]] },
+      accent:  { title: "Headwear Color", items: [["yellow","Gold"],["white","White"],["rose","Rose"],["sky","Sky"],["black","Black"]] },
+      face:    { title: "Expression", items: [["smile","Smile"],["grin","Big Grin"],["calm","Calm"],["wink","Wink"],["stars","Star Eyes"],["tongue","Silly"]] },
+      glasses: { title: "Glasses", items: [["none","None"],["round","Round"],["square","Square"],["shades","Cool Shades"]] },
+      beard:   { title: "Beard", items: [["none","None"],["short","Short"],["full","Full"]] },
+      hat:     { title: "Fun Hat", items: [["none","None"],["crown","Crown"],["party","Party"],["grad","Graduate"]] },
+      pet:     { title: "Pet Buddy", items: [["none","None"],["cat","Cat"],["bird","Bird"],["turtle","Turtle"]] },
+      aura:    { title: "Sparkle Effect", items: [["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["moons","Moons"]] },
+      item:    { title: "Holding", items: [["none","Nothing"],["tasbih","Tasbih"],["book","Book"]] }
+    };
+    const SKINS = { light: "#f5d6ba", tan: "#d9a577", brown: "#a96f45", deep: "#6b4229" };
+    const ACCENTS = { yellow: "#fde68a", white: "#ffffff", rose: "#fda4af", sky: "#7dd3fc", black: "#111827" };
+
+    const PROPER_NAMES = ["Yusuf T.", "Amina S.", "Bilal H.", "Maryam A.", "Omar K.", "Fatima R.", "Tariq M."];
+
+    const PRAYERS = [
+      { id: "fajr", name: "Fajr", time: "6:12 AM" },
+      { id: "dhuhr", name: "Dhuhr", time: "12:34 PM" },
+      { id: "asr", name: "Asr", time: "2:24 PM" },
+      { id: "maghrib", name: "Maghrib", time: "4:29 PM" },
+      { id: "isha", name: "Isha", time: "6:15 PM" }
+    ];
+
+    // Prayer times: ISNA (Fajr and Isha 15°), standard solar-position formulas
+    const EDMONTON = { lat: 53.5461, lon: -113.4938 };
+    const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+    // Edmonton uses a fixed UTC-6 (Alberta Time), even if the device's time-zone data is old
+    function utcOffset(date, place) {
+      return place ? -date.getTimezoneOffset() / 60 : -6;
+    }
+
+    // Iqamah ranges as supplied on Dec 30, 2026. Mosques change these, so they expire after a week.
+    const IQAMAH = { fajr: "7:50 – 8:09 AM", dhuhr: "1:48 – 2:00 PM", asr: "3:19 – 4:00 PM", maghrib: "5:27 – 5:31 PM", isha: "7:38 – 7:45 PM" };
+    const showIqamah = date => !state.place && !state.hanafi && date >= new Date(2026, 11, 30) && date < new Date(2027, 0, 7);
+    const METHODS = {
+      mwl:  { name: "Muslim World League", fajr: 18, isha: 17, dhuhrAdd: 1, maghribAdd: 2 },
+      isna: { name: "ISNA", fajr: 15, isha: 15, dhuhrAdd: 0, maghribAdd: 0 }
+    };
+
+    function prayerTimes(date, place, hanafi, method = state.method) {
+      const m = METHODS[method] || METHODS.mwl;
+      const { lat, lon } = place || EDMONTON;
+      const offset = utcOffset(date, place);
+      const d = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12) / 86400000 + 2440587.5 - 2451545 - lon / 360;
+      const g = rad(357.529 + 0.98560028 * d);
+      const q = 280.459 + 0.98564736 * d;
+      const L = rad(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+      const e = rad(23.439 - 0.00000036 * d);
+      const decl = Math.asin(Math.sin(e) * Math.sin(L));
+      const ra = deg(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L))) / 15;
+      const eqt = ((q / 15 - ra) % 24 + 36) % 24 - 12;
+      const noon = 12 + offset - lon / 15 - eqt;
+      // Hours from noon until the sun reaches this altitude (null if it never does)
+      const span = alt => {
+        const c = (Math.sin(rad(alt)) - Math.sin(rad(lat)) * Math.sin(decl)) / (Math.cos(rad(lat)) * Math.cos(decl));
+        return Math.abs(c) > 1 ? null : deg(Math.acos(c)) / 15;
+      };
+      const day = span(-0.833);
+      if (day === null) return null;
+      const sunrise = noon - day, sunset = noon + day;
+      // High-latitude rule (angle based) for Edmonton summers
+      const night = 24 - 2 * day;
+      const twilight = angle => {
+        const limit = night * angle / 60, tw = span(-angle);
+        return tw === null ? limit : Math.min(tw - day, limit);
+      };
+      const asr = span(deg(Math.atan(1 / ((hanafi ? 2 : 1) + Math.tan(Math.abs(rad(lat) - decl))))));
+      return { fajr: sunrise - twilight(m.fajr), sunrise, dhuhr: noon + m.dhuhrAdd / 60, asr: noon + asr, maghrib: sunset + m.maghribAdd / 60, isha: sunset + twilight(m.isha) };
+    }
+
+    function clock(hours) {
+      const m = Math.round(hours * 60) % 1440;
+      return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "AM" : "PM"}`;
+    }
+
+    function placeNow() {
+      const now = new Date();
+      // Shift so the UTC fields read as the wall clock at the chosen place
+      const wall = new Date(now.getTime() + utcOffset(now, state.place) * 3600000);
+      return {
+        date: new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate(), 12),
+        hours: wall.getUTCHours() + wall.getUTCMinutes() / 60
+      };
+    }
+
+    // Sky colour and sun or moon position follow the calculated times
+    function paintSky(t, hours) {
+      const skies = [[t.fajr, "#0b1026,#1e1b4b"], [t.sunrise, "#312e81,#9a3412"], [t.asr, "#075985,#115e59"],
+        [t.maghrib, "#92400e,#7c2d12"], [t.isha, "#581c87,#1e1b4b"], [99, "#0b1026,#1e1b4b"]];
+      document.getElementById("skyCard").style.background = `linear-gradient(160deg,${skies.find(k => hours < k[0])[1]})`;
+      const dayLength = t.maghrib - t.sunrise;
+      const isDay = hours >= t.sunrise && hours < t.maghrib;
+      const progress = isDay ? (hours - t.sunrise) / dayLength : ((hours - t.maghrib + 24) % 24) / (24 - dayLength);
+      const orb = document.getElementById("skyOrb");
+      orb.textContent = isDay ? "☀️" : "🌙";
+      orb.style.left = `${progress * 88}%`;
+      orb.style.bottom = `${Math.sin(progress * Math.PI) * 24}px`;
+    }
+
+    function refreshTimes() {
+      const { date, hours } = placeNow();
+      const t = prayerTimes(date, state.place, state.hanafi);
+      PRAYERS.forEach(p => {
+        p.time = t ? clock(t[p.id]) : "—";
+        p.iqamah = showIqamah(date) ? IQAMAH[p.id] : "";
+      });
+      let next = t && PRAYERS.find(p => t[p.id] > hours);
+      let label = next ? `${next.name} • ${next.time}` : "—";
+      let until = next ? t[next.id] - hours : null;
+      if (t && !next) {
+        const tomorrow = prayerTimes(new Date(date.getTime() + 86400000), state.place, state.hanafi);
+        next = PRAYERS[0];
+        until = tomorrow.fajr + 24 - hours;
+        label = `Fajr • ${clock(tomorrow.fajr)} (tomorrow)`;
+      }
+      document.getElementById("nextPrayerName").textContent = label;
+      const mins = until === null ? null : Math.max(1, Math.round(until * 60));
+      document.getElementById("countdownLine").textContent = mins === null ? "" : `in ${mins >= 60 ? `${Math.floor(mins / 60)}h ` : ""}${mins % 60}m`;
+      if (t) paintSky(t, hours);
+      document.getElementById("sunriseLine").textContent = t ? `Sunrise ${clock(t.sunrise)}` : "Times can't be calculated here";
+      // Don't rename a timer that's already on screen
+      if (document.getElementById("lockOverlay").classList.contains("hidden")) {
+        document.getElementById("lockPrayerTitle").textContent = next ? `Preparing for ${next.name}` : "Focus time";
+      }
+      document.getElementById("alertBtn").textContent = state.alerts ? "🔔 Prayer alerts: On" : "🔕 Prayer alerts: Off";
+      document.getElementById("headerSub").textContent = `${state.place ? "Your location" : "Edmonton"} • ${(METHODS[state.method] || METHODS.mwl).name}`;
+    }
+
+    const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+    const PREP_ITEMS = [
+      { id: "wudu", label: "Performed Wudu" },
+      { id: "clean", label: "Clean Space / Clothes" },
+      { id: "qibla", label: "Facing Qibla" },
+      { id: "niyyah", label: "Set Intention (Niyyah)" }
+    ];
+
+    const TASBIH_PHRASES = [
+      { id: "subhan", name: "SubhanAllah", ar: "سُبْحَانَ اللَّهِ", target: 33 },
+      { id: "alhamd", name: "Alhamdulillah", ar: "الْحَمْدُ لِلَّهِ", target: 33 },
+      { id: "akbar", name: "Allahu Akbar", ar: "اللَّهُ أَكْبَرُ", target: 34 }
+    ];
+
+    const ADHKAR_DATA = {
+      morning: [
+        { id: "m1", title: "Morning Remembrance (opening)", ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ", en: "We have reached the morning and all sovereignty belongs to Allah.", target: 1 },
+        { id: "m2", title: "Istighfar", ar: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", en: "I seek forgiveness from Allah and repent to Him.", target: 3 },
+        { id: "m3", title: "Protection (opening)", ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ", en: "In the name of Allah, with whose name nothing can cause harm.", target: 3 },
+        { id: "m4", title: "Contentment", ar: "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا", en: "I am pleased with Allah as my Lord and Islam as my religion.", target: 3 }
+      ],
+      night: [
+        { id: "n1", title: "Evening Remembrance (opening)", ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ", en: "We have reached the evening and all sovereignty belongs to Allah.", target: 1 },
+        { id: "n2", title: "Sleep Dua", ar: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", en: "In Your name, O Allah, I die and I live.", target: 1 },
+        { id: "n3", title: "Tasbih Fatimah", ar: "سُبْحَانَ اللَّهِ (33) • الْحَمْدُ لِلَّهِ (33) • اللَّهُ أَكْبَرُ (34)", en: "Glorify, praise, and magnify Allah before sleep.", target: 1 },
+        { id: "n4", title: "Forgiveness", ar: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", en: "O Allah, You are Pardoning and love pardon, so pardon me.", target: 3 }
+      ]
+    };
+
+    const MOCK_LEADERS = [
+      { name: "Yusuf T.", quote: "Fajr sets the tone", xp: 640, silhouette: "thobe", palette: "emerald" },
+      { name: "Amina S.", quote: "One page at a time", xp: 520, silhouette: "hijab", palette: "teal" },
+      { name: "Bilal H.", quote: "Dhikr keeps the heart calm", xp: 410, silhouette: "kufi", palette: "midnight" },
+      { name: "Maryam A.", quote: "Steadfast every day", xp: 330, silhouette: "abaya", palette: "gold" },
+      { name: "Omar K.", quote: "Small deeds last", xp: 240, silhouette: "hoodie", palette: "slate" },
+      { name: "Fatima R.", quote: "Never miss a prayer", xp: 180, silhouette: "crescent", palette: "emerald" },
+      { name: "Tariq M.", quote: "Consistency > perfection", xp: 95, silhouette: "thobe", palette: "midnight" }
+    ];
+
+    function localDay(d = new Date()) {
+      const two = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+    }
+
+    function defaultState() {
+      return {
+        onboarded: false,
+        name: "Ayyad",
+        quote: "Consistency over perfection",
+        silhouette: "hoodie",
+        palette: "emerald",
+        pattern: "stars",
+        hat: "none", pet: "none", aura: "none",
+        skin: "match", accent: "yellow", face: "smile", glasses: "none", beard: "none", item: "none",
+        xp: 0,
+        streak: 0,
+        history: {},
+        excused: {},
+        plus: false,
+        autoDeleteDays: "off",
+        lastActive: Date.now(),
+        todayKey: localDay(),
+        prayers: {},
+        prep: {},
+        prepBonusGiven: false,
+        allPrayersBonusGiven: false,
+        tasbihIndex: 0,
+        tasbihCount: 0,
+        tasbihToday: 0,
+        tasbihTotal: 0,
+        tasbihSound: true,
+        quranPage: 0,
+        quranLog: [],
+        adhkarMode: "morning",
+        adhkarCounts: {},
+        adhkarPaid: {},
+        quests: {},
+        badges: {},
+        quizDone: {},
+        gameBest: 0,
+        gameRewardDay: "",
+        place: null,
+        hanafi: false,
+        method: "mwl",
+        alerts: false,
+        lastAlert: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = Object.assign(defaultState(), JSON.parse(raw));
+        // Auto-delete check
+        if (parsed.autoDeleteDays !== "off") {
+          const days = Number(parsed.autoDeleteDays);
+          if (days > 0 && Date.now() - (parsed.lastActive || Date.now()) > days * 86400000) {
+            localStorage.removeItem(STORAGE_KEY);
+            return defaultState();
+          }
+        }
+        // Reset daily trackers on a new day
+        const today = localDay();
+        if (parsed.todayKey !== today) {
+          parsed.todayKey = today;
+          parsed.prayers = {};
+          parsed.prep = {};
+          parsed.prepBonusGiven = false;
+          parsed.allPrayersBonusGiven = false;
+          parsed.tasbihToday = 0;
+          parsed.adhkarCounts = {};
+          parsed.adhkarPaid = {};
+          parsed.quests = {};
+          parsed.quizDone = {};
+        }
+        parsed.lastActive = Date.now();
+        return parsed;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let editSnapshot = null;
+    let audioCtx = null;
+    let lockInterval = null;
+    let lockSeconds = 300;
+    let lockTapCount = 0;
+
+    function saveState() {
+      state.lastActive = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2000);
+    }
+
+    function playClickSound() {
+      if (!state.tasbihSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 520;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch {}
+    }
+
+    function avatarSVG(silhouette, fg = "#ecfdf5", look = {}) {
+      const accent = ACCENTS[look.accent] || ACCENTS.yellow;
+      const skin = SKINS[look.skin] || fg;
+      const ink = look.skin === "deep" ? "#fff7ed" : "#064e3b";
+      if (silhouette === "crescent") {
+        return `<svg class="avatar-svg" viewBox="0 0 64 64" fill="none">
+          <path d="M40 12a22 22 0 1 0 12 36 18 18 0 1 1-12-36Z" fill="${fg}" opacity="0.95"/>
+          <circle class="av-star" cx="43" cy="22" r="3" fill="#fde68a"/>
+        </svg>`;
+      }
+      const head = `<circle cx="32" cy="22" r="10" fill="${skin}" opacity="0.95"/>`;
+      let body = `<path d="M16 54c0-10 7-16 16-16s16 6 16 16" fill="${fg}" opacity="0.92"/>`;
+      let top = "";
+      if (silhouette === "kufi") top = `<path d="M22 19c1-6 19-6 20 0H22Z" fill="${accent}"/>`;
+      if (silhouette === "hijab") top = `<path d="M19 26c0-10 6-15 13-15s13 5 13 15c0 8-3 13-5 15H24c-2-2-5-7-5-15Z" fill="${accent}" opacity="0.4"/>`;
+      if (silhouette === "thobe") body = `<path d="M18 56l4-19h20l4 19H18Z" fill="${fg}" opacity="0.94"/><path d="M32 37v10" stroke="#065f46" stroke-width="2"/>`;
+      if (silhouette === "abaya") body = `<path d="M14 56l8-20h20l8 20H14Z" fill="${fg}" opacity="0.9"/>`;
+      if (silhouette === "hoodie") top = `<path d="M20 26c0-8 5-13 12-13s12 5 12 13" stroke="${accent}" stroke-width="2.5" opacity="0.7"/>`;
+      const eyes = look.face === "calm"
+        ? `<g stroke="${ink}" stroke-width="1.2" stroke-linecap="round"><path d="M27 23q1.5 1.5 3 0"/><path d="M34 23q1.5 1.5 3 0"/></g>`
+        : `<g class="av-eyes" fill="${ink}"><circle cx="28.5" cy="23" r="1.6"/><circle cx="35.5" cy="23" r="1.6"/></g>`;
+      const star = x => `<text fill="#fbbf24" class="av-star" x="${x}" y="25.5" font-size="7" text-anchor="middle">⭐</text>`;
+      const faceEyes = look.face === "wink"
+        ? `<circle cx="28.5" cy="23" r="1.6" fill="${ink}"/><path d="M34 23q1.5 1.5 3 0" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>`
+        : look.face === "stars" ? star(28.5) + star(35.5) : eyes;
+      const beard = look.beard === "short" ? `<path d="M25 27q7 10 14 0q-1 8-7 8t-7-8Z" fill="#3f2a1d"/>`
+        : look.beard === "full" ? `<path d="M22.5 24q2 18 9.5 18t9.5-18q-3 6-9.5 6t-9.5-6Z" fill="#3f2a1d"/>` : "";
+      // Light mouth line so it stays visible on top of a beard
+      const mouthInk = beard ? "#fff7ed" : ink;
+      const smile = look.face === "grin"
+        ? `<path d="M28 27h8q-4 6-8 0Z" fill="${mouthInk}"/>`
+        : `<path d="M29 27q3 2.5 6 0" stroke="${mouthInk}" stroke-width="1.2" stroke-linecap="round"/>`;
+      const tongue = look.face === "tongue" ? `<path d="M30.5 28.3h3v1.7a1.5 1.5 0 0 1-3 0Z" fill="#fb7185"/>` : "";
+      const glasses = look.glasses === "shades"
+        ? `<g fill="#111827"><rect x="24.5" y="20.5" width="7" height="5" rx="2"/><rect x="32.5" y="20.5" width="7" height="5" rx="2"/><rect x="31" y="21.5" width="2" height="1"/></g>`
+        : look.glasses === "round"
+        ? `<g stroke="${ink}" stroke-width="0.9"><circle cx="28.5" cy="23" r="3.2"/><circle cx="35.5" cy="23" r="3.2"/><path d="M31.7 23h0.6"/></g>`
+        : look.glasses === "square"
+        ? `<g stroke="${ink}" stroke-width="0.9"><rect x="25.3" y="20.5" width="6" height="5"/><rect x="32.7" y="20.5" width="6" height="5"/><path d="M31.3 22.5h1.4"/></g>` : "";
+      const held = look.item === "tasbih"
+        ? `<circle cx="14" cy="47" r="6" stroke="${accent}" stroke-width="2.6" stroke-dasharray="0.1 3.6" stroke-linecap="round"/><path d="M14 53v6" stroke="${accent}" stroke-width="1.5"/>`
+        : look.item === "book"
+        ? `<rect x="7" y="42" width="13" height="16" rx="2" fill="#14532d" stroke="${accent}" stroke-width="1.5"/><circle cx="13.5" cy="50" r="2.5" fill="${accent}"/>` : "";
+      const arm = `<g class="av-arm"><path d="M45 45L54 34" stroke="${fg}" stroke-width="4.5" stroke-linecap="round"/><circle cx="54.5" cy="33" r="3.2" fill="${skin}"/></g>`;
+      const hat = look.hat === "crown" ? `<path d="M24 14l-1-9 5 4 4-6 4 6 5-4-1 9Z" fill="#fbbf24"/>`
+        : look.hat === "party" ? `<path d="M26 14l6-13 6 13Z" fill="#f472b6"/><circle cx="32" cy="2" r="2" fill="#fde68a"/>`
+        : look.hat === "grad" ? `<path d="M20 10l12-5 12 5-12 5Z" fill="#111827"/><path d="M42 11v7" stroke="#fbbf24" stroke-width="1.2"/>` : "";
+      const emoji = (cls, x, y, size, icon) => `<text fill="#fde68a" class="${cls}" x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${icon}</text>`;
+      const pets = { cat: "🐱", bird: "🐦", turtle: "🐢" };
+      const pet = pets[look.pet] ? emoji("av-pet", 54, 61, 13, pets[look.pet]) : "";
+      const auras = { sparkles: "✨", hearts: "💚", moons: "🌙" };
+      const aura = auras[look.aura]
+        ? [[9, 14], [55, 11], [8, 34]].map(([x, y]) => emoji("av-star", x, y, 8, auras[look.aura])).join("") : "";
+      // Hijab drape sits behind the face; other headwear sits over it
+      const behind = silhouette === "hijab" ? top : "";
+      const over = silhouette === "hijab" ? "" : top;
+      return `<svg class="avatar-svg" viewBox="0 0 64 64" fill="none"><g class="av-body">${body}</g>${arm}<g class="av-head">${behind}${head}${beard}${faceEyes}${smile}${tongue}${glasses}${over}${hat}</g>${held}${pet}${aura}</svg>`;
+    }
+
+    function avatarBg(pal, pattern) {
+      const layers = {
+        stars: "radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1.6px) 0 0/19px 19px, ",
+        tile: "repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 12px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 12px), ",
+        glow: "radial-gradient(circle, rgba(253,230,138,0.6), transparent 68%), "
+      };
+      return (layers[pattern] || "") + pal.bg;
+    }
+
+    function applyAvatar(el, silhouette, paletteId) {
+      const pal = PALETTES.find(p => p.id === paletteId) || PALETTES[0];
+      el.style.background = avatarBg(pal, state.pattern);
+      const key = [silhouette, paletteId, ...Object.keys(EXTRAS).map(k => state[k])].join("|");
+      if (el.dataset.look === key) return;
+      el.dataset.look = key;
+      el.innerHTML = avatarSVG(silhouette, pal.fg, state);
+    }
+
+    function animateAvatar(type = "bounce") {
+      const el = document.getElementById("homeAvatar");
+      if (!el) return;
+      el.classList.remove("anim-bounce", "anim-celebrate", "anim-sway", "anim-wave", "anim-dance");
+      void el.offsetWidth;
+      el.classList.add("anim-" + type);
+      clearTimeout(el._animTimer);
+      el._animTimer = setTimeout(() => el.classList.remove("anim-" + type), type === "dance" ? 1600 : 750);
+    }
+
+    function getTier(xp) {
+      if (xp >= 1000) return "Guardian";
+      if (xp >= 600) return "Luminary";
+      if (xp >= 300) return "Steadfast";
+      if (xp >= 100) return "Traveler";
+      return "Seeker";
+    }
+
+    function addXP(amount, reason) {
+      state.xp = Math.max(0, state.xp + amount);
+      saveState();
+      updateHeader();
+      if (reason) toast(`${amount >= 0 ? "+" : ""}${amount} XP • ${reason}`);
+    }
+
+    const LEVELS = [0, 100, 300, 600, 1000];
+    const prayedToday = () => Object.values(state.prayers).filter(Boolean).length;
+    const pagesToday = () => state.quranLog.filter(e => localDay(new Date(e.at)) === localDay()).length;
+    const QUESTS = [
+      { id: "pray", label: "Log a prayer", goal: 1, now: prayedToday },
+      { id: "dhikr", label: "33 Tasbih taps", goal: 33, now: () => state.tasbihToday },
+      { id: "page", label: "Read a Quran page", goal: 1, now: pagesToday },
+      { id: "adhkar", label: "Count an Adhkar", goal: 1, now: () => Object.keys(state.adhkarCounts).length }
+    ];
+    const BADGES = [
+      { id: "start", icon: "🌱", name: "First Step", has: () => prayedToday() >= 1 },
+      { id: "five", icon: "🌟", name: "All Five", has: () => prayedToday() >= 5 },
+      { id: "dhikr", icon: "📿", name: "100 Dhikr", has: () => state.tasbihTotal >= 100 },
+      { id: "dhikr2", icon: "💎", name: "1000 Dhikr", has: () => state.tasbihTotal >= 1000 },
+      { id: "page", icon: "📖", name: "10 Pages", has: () => state.quranLog.length >= 10 },
+      { id: "quest", icon: "🏆", name: "Quest Sweep", has: () => QUESTS.every(q => state.quests[q.id]) }
+    ];
+
+    function celebrate(message) {
+      setTimeout(() => toast(message), 900);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (let i = 0; i < 40; i++) {
+        const bit = document.createElement("div");
+        bit.textContent = ["✨", "⭐", "🌙", "🎉"][i % 4];
+        bit.style.cssText = `position:fixed; top:-30px; left:${Math.random() * 100}vw; z-index:80; pointer-events:none; font-size:${14 + Math.random() * 14}px;`;
+        document.body.appendChild(bit);
+        bit.animate(
+          [{ transform: "translateY(0) rotate(0deg)" }, { transform: `translateY(110vh) rotate(${Math.random() * 540}deg)`, opacity: 0.3 }],
+          { duration: 1400 + Math.random() * 1200, delay: Math.random() * 300, fill: "backwards" }
+        ).onfinish = () => bit.remove();
+      }
+    }
+
+    function checkProgress() {
+      if (!state.onboarded) return;
+      let news = "";
+      QUESTS.forEach(q => {
+        if (!state.quests[q.id] && q.now() >= q.goal) {
+          state.quests[q.id] = true;
+          state.xp += 15;
+          news = `Quest done: ${q.label} (+15 XP)`;
+        }
+      });
+      BADGES.forEach(b => {
+        if (!state.badges[b.id] && b.has()) {
+          state.badges[b.id] = true;
+          news = `${b.icon} Badge unlocked: ${b.name}`;
+        }
+      });
+      if (news) { saveState(); celebrate(news); }
+    }
+
+    function renderFun() {
+      let i = LEVELS.filter(n => state.xp >= n).length - 1;
+      const next = LEVELS[i + 1];
+      document.getElementById("levelTitle").textContent = `Level ${i + 1} • ${getTier(state.xp)}`;
+      document.getElementById("levelNext").textContent = next ? `${next - state.xp} XP to next level` : "Top level";
+      document.getElementById("levelBar").style.width = next ? `${(state.xp - LEVELS[i]) / (next - LEVELS[i]) * 100}%` : "100%";
+      document.getElementById("questList").innerHTML = QUESTS.map(q => {
+        const done = !!state.quests[q.id];
+        return `<div class="check-row ${done ? "done" : ""}"><span>${done ? "✅" : "⬜"} ${q.label}</span>
+          <span class="badge badge-gold">${done ? "+15 XP" : `${Math.min(q.now(), q.goal)} / ${q.goal}`}</span></div>`;
+      }).join("");
+      document.getElementById("badgeCount").textContent = `${BADGES.filter(b => state.badges[b.id]).length} / ${BADGES.length}`;
+      document.getElementById("badgeGrid").innerHTML = BADGES.map(b => {
+        const got = !!state.badges[b.id];
+        return `<div class="check-row" style="display:block; ${got ? "border-color:var(--gold);" : "opacity:0.45;"}">
+          <div style="font-size:1.6rem;">${got ? b.icon : "🔒"}</div><div class="tiny">${b.name}</div></div>`;
+      }).join("");
+    }
+
+    // First choice is the correct one; order is shuffled on screen
+    const QUIZ = [
+      ["How many surahs are in the Quran?", "114", "99", "120"],
+      ["Which surah opens the Quran?", "Al-Fatihah", "Al-Baqarah", "Al-Ikhlas"],
+      ["Which is the longest surah?", "Al-Baqarah", "Yasin", "An-Nisa"],
+      ["Which is the shortest surah?", "Al-Kawthar", "Al-Ikhlas", "An-Nas"],
+      ["How many fard rak'ahs are in Fajr?", "2", "3", "4"],
+      ["How many fard rak'ahs are in Maghrib?", "3", "2", "4"],
+      ["In which month do Muslims fast?", "Ramadan", "Shawwal", "Muharram"],
+      ["Muslims face which structure in prayer?", "The Kaaba", "Al-Aqsa Mosque", "The Prophet's Mosque"]
+    ];
+    const openQuestions = () => QUIZ.map((_, i) => i).filter(i => !state.quizDone[i]);
+    let quizIndex = null;
+
+    function renderQuiz(message = "") {
+      const open = openQuestions();
+      if (!open.includes(quizIndex)) quizIndex = open.length ? open[Math.floor(Math.random() * open.length)] : null;
+      document.getElementById("quizScore").textContent = `${QUIZ.length - open.length} / ${QUIZ.length} today`;
+      document.getElementById("quizMsg").textContent = message;
+      const q = QUIZ[quizIndex];
+      document.getElementById("quizQ").textContent = q ? q[0] : "All done for today. MashaAllah! 🎉";
+      const box = document.getElementById("quizChoices");
+      box.innerHTML = "";
+      if (!q) return;
+      q.slice(1).sort(() => Math.random() - 0.5).forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm";
+        btn.textContent = choice;
+        btn.onclick = () => {
+          if (choice !== q[1]) { btn.disabled = true; btn.style.opacity = 0.4; document.getElementById("quizMsg").textContent = "Not quite, try again!"; return; }
+          state.quizDone[quizIndex] = true;
+          addXP(5, "Correct!");
+          renderQuiz(`✅ ${choice} is right.`);
+          renderHome();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderGarden() {
+      const plants = ["🌱", "🌿", "🌷", "🌻", "🌳", "🌴"];
+      const grown = Math.min(24, Math.floor(state.xp / 50));
+      document.getElementById("garden").innerHTML = Array.from({ length: Math.min(24, Math.max(6, Math.ceil((grown + 1) / 6) * 6)) }, (_, i) =>
+        i < grown
+          ? `<span style="cursor:pointer; display:inline-block;" onclick="this.animate([{transform:'rotate(0)'},{transform:'rotate(-20deg) scale(1.4)'},{transform:'rotate(20deg) scale(1.4)'},{transform:'rotate(0)'}],500)">${plants[i % plants.length]}</span>`
+          : `<span style="opacity:0.3;">·</span>`
+      ).join("");
+    }
+
+    const game = { on: false, x: 150, items: [], score: 0, left: 30, last: 0, spawn: 0, frame: 0 };
+
+    function drawGame() {
+      const c = document.getElementById("gameCanvas").getContext("2d");
+      c.clearRect(0, 0, 300, 360);
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = "28px sans-serif";
+      game.items.forEach(i => c.fillText(i.icon, i.x, i.y));
+      c.font = "44px sans-serif";
+      c.fillText("🧺", game.x, 330);
+      c.fillStyle = "#fde68a";
+      c.font = "bold 16px sans-serif";
+      c.fillText(`Score ${game.score}   ⏱ ${Math.ceil(game.left)}`, 150, 18);
+      document.getElementById("gameBest").textContent = `Best ${state.gameBest}`;
+    }
+
+    function stopGame() {
+      game.on = false;
+      cancelAnimationFrame(game.frame);
+      document.getElementById("gameStartBtn").disabled = false;
+    }
+
+    function endGame() {
+      stopGame();
+      const record = game.score > state.gameBest;
+      if (record) state.gameBest = game.score;
+      document.getElementById("gameStartBtn").textContent = "▶ Play again";
+      if (game.score >= 25 && state.gameRewardDay !== localDay()) {
+        state.gameRewardDay = localDay();
+        addXP(10, `Great catching! Score ${game.score}`);
+      } else {
+        saveState();
+        toast(`Time! You scored ${game.score}`);
+      }
+      if (record && game.score > 0) celebrate(`🏆 New best: ${game.score}`);
+      drawGame();
+    }
+
+    function gameLoop(now) {
+      if (!game.on) return;
+      const dt = Math.min(0.05, (now - game.last) / 1000);
+      game.last = now;
+      game.left -= dt;
+      game.spawn -= dt;
+      if (game.spawn <= 0) {
+        const r = Math.random();
+        game.items.push({ x: 20 + Math.random() * 260, y: 30, icon: r < 0.2 ? "🪨" : r < 0.3 ? "⭐" : "🌴" });
+        game.spawn = 0.35 + game.left / 100; // gets faster
+      }
+      game.items.forEach(i => i.y += (130 + (30 - game.left) * 5) * dt);
+      game.items = game.items.filter(i => {
+        if (i.y > 305 && i.y < 345 && Math.abs(i.x - game.x) < 30) {
+          game.score = Math.max(0, game.score + (i.icon === "🪨" ? -3 : i.icon === "⭐" ? 3 : 1));
+          return false;
+        }
+        return i.y < 380;
+      });
+      if (game.left <= 0) { game.left = 0; return endGame(); }
+      drawGame();
+      game.frame = requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+      cancelAnimationFrame(game.frame);
+      Object.assign(game, { on: true, x: 150, items: [], score: 0, left: 30, spawn: 0, last: performance.now() });
+      document.getElementById("gameStartBtn").disabled = true;
+      document.getElementById("gameCanvas").scrollIntoView({ block: "center" });
+      game.frame = requestAnimationFrame(gameLoop);
+    }
+
+    const moveBasket = x => game.x = Math.max(22, Math.min(278, x));
+
+    const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+
+    // Streak = days in a row with all 5 logged. Excused days pause it, and today never breaks it early.
+    function updateWeek() {
+      if (state.history[state.todayKey] !== prayedToday()) {
+        state.history[state.todayKey] = prayedToday();
+        saveState();
+      }
+      let streak = 0;
+      for (let n = 0; n < 1000; n++) {
+        const key = localDay(daysAgo(n));
+        if (state.history[key] >= 5) streak++;
+        else if (!state.excused[key] && n > 0) break;
+      }
+      state.streak = streak;
+      document.getElementById("weekStrip").innerHTML = [6, 5, 4, 3, 2, 1, 0].map(n => {
+        const d = daysAgo(n), key = localDay(d), count = state.history[key] || 0;
+        const mark = count >= 5 ? "🌟" : state.excused[key] ? "🤍" : count ? `${count}/5` : "·";
+        return `<div class="check-row ${count >= 5 ? "done" : ""}" style="display:block; padding:8px 0; ${n === 0 ? "border-color:var(--gold);" : ""}">
+          <div class="tiny">${d.toLocaleDateString("en", { weekday: "narrow" })}</div><div>${mark}</div></div>`;
+      }).join("");
+      document.getElementById("excusedDayBtn").textContent = state.excused[localDay()] ? "🤍 Excused today ✓" : "Excused today";
+      document.getElementById("weekNote").textContent = streak
+        ? `${streak} day streak. Keep going, one prayer at a time.`
+        : "Every prayer counts. Today is a fresh start.";
+    }
+
+    function chime() {
+      try {
+        [0, 0.35, 0.7].forEach((delay, i) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.frequency.value = [523, 659, 784][i];
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + 0.3);
+        });
+      } catch {}
+      if (navigator.vibrate) try { navigator.vibrate([300, 150, 300]); } catch {}
+    }
+
+    // Within 5 minutes after a prayer time: notify once, then start the focus timer
+    function checkAlert() {
+      if (!state.alerts || !state.onboarded) return;
+      if (document.getElementById("mainApp").classList.contains("hidden")) return;
+      const { date, hours } = placeNow();
+      const t = prayerTimes(date, state.place, state.hanafi);
+      if (!t) return;
+      const now = Math.round(hours * 60);
+      const due = PRAYERS.find(p => {
+        const late = now - Math.round(t[p.id] * 60);
+        return late >= 0 && late < 5;
+      });
+      if (!due || state.prayers[due.id]) return;
+      const key = `${localDay(date)}:${due.id}`;
+      if (state.lastAlert === key) return;
+      state.lastAlert = key;
+      saveState();
+      try {
+        if (window.Notification && Notification.permission === "granted") {
+          new Notification(`Time for ${due.name}`, { body: "Take 5 minutes to get ready for Salah." });
+        }
+      } catch {} // many phone browsers don't allow this from a web page
+      chime();
+      if (document.getElementById("lockOverlay").classList.contains("hidden")) openLock();
+      document.getElementById("lockPrayerTitle").textContent = `Time for ${due.name}`;
+    }
+
+    function updateHeader() {
+      updateWeek();
+      checkProgress();
+      renderFun();
+      renderGarden();
+      document.getElementById("xpBadge").textContent = `${state.xp} XP`;
+      document.getElementById("streakBadge").textContent = `🔥 ${state.streak}d`;
+      document.getElementById("tierBadge").textContent = getTier(state.xp);
+      document.getElementById("plusBadge").classList.toggle("hidden", !state.plus);
+      document.getElementById("togglePlusBtn").textContent = state.plus ? "✓ Plus demo on (tap to turn off)" : "Get Plus $0.99/year (demo)";
+    }
+
+    function renderOnboarding() {
+      document.getElementById("obName").value = state.name;
+      document.getElementById("obQuote").value = state.quote;
+      applyAvatar(document.getElementById("obAvatarPreview"), state.silhouette, state.palette);
+      renderExtras();
+      document.getElementById("obSaveBtn").textContent = state.onboarded ? "Save changes" : "Start My Journey";
+      document.getElementById("obSkipBtn").textContent = state.onboarded ? "Cancel" : "Skip for now";
+
+      document.getElementById("nameSuggestions").innerHTML = PROPER_NAMES.slice(0, 5).map(n =>
+        `<button type="button" class="btn btn-sm" onclick="document.getElementById('obName').value='${n}'">${n}</button>`
+      ).join("");
+
+      document.getElementById("obSilhouettes").innerHTML = SILHOUETTES.map(s =>
+        `<button type="button" class="btn btn-sm ${state.silhouette === s.id ? "btn-primary" : ""}" onclick="setObField('silhouette','${s.id}')">${s.icon} ${s.label}</button>`
+      ).join("");
+
+      document.getElementById("obPalettes").innerHTML = PALETTES.map(p =>
+        `<button type="button" class="btn btn-sm ${state.palette === p.id ? "btn-primary" : ""}" onclick="setObField('palette','${p.id}')">${p.label}</button>`
+      ).join("");
+
+      document.getElementById("obPatterns").innerHTML = PATTERNS.map(p =>
+        `<button type="button" class="btn btn-sm ${state.pattern === p.id ? "btn-primary" : ""}" onclick="setObField('pattern','${p.id}')">${p.label}</button>`
+      ).join("");
+    }
+
+    function renderExtras() {
+      document.getElementById("obExtras").innerHTML = Object.entries(EXTRAS).map(([key, group]) =>
+        `<div><div class="tiny" style="margin-bottom:6px;">${group.title}</div><div class="wrap">` +
+        group.items.map(([id, label]) =>
+          `<button type="button" class="btn btn-sm ${state[key] === id ? "btn-primary" : ""}" onclick="setObField('${key}','${id}')">${label}</button>`
+        ).join("") + `</div></div>`
+      ).join("");
+    }
+
+    // Keep what's been typed when the editor redraws
+    function keepTyped() {
+      state.name = document.getElementById("obName").value;
+      state.quote = document.getElementById("obQuote").value;
+    }
+
+    window.setObField = (k, v) => {
+      keepTyped();
+      state[k] = v;
+      renderOnboarding();
+    };
+
+    function renderHome() {
+      applyAvatar(document.getElementById("homeAvatar"), state.silhouette, state.palette);
+      renderQuiz(document.getElementById("quizMsg").textContent);
+      document.getElementById("homeName").textContent = state.name || "Traveler";
+      document.getElementById("homeQuote").textContent = `"${state.quote || "Consistency over perfection"}"`;
+
+      const prepDone = PREP_ITEMS.filter(i => state.prep[i.id]).length;
+      document.getElementById("prepProgressBadge").textContent = `${prepDone} / 4`;
+      document.getElementById("readyBadge").classList.toggle("hidden", prepDone < 4);
+
+      document.getElementById("prepList").innerHTML = PREP_ITEMS.map(item => {
+        const done = !!state.prep[item.id];
+        return `<div class="check-row ${done ? "done" : ""}">
+          <span>${done ? "✅" : "⬜"} ${item.label}</span>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="togglePrep('${item.id}')">${done ? "Done" : "Check"}</button>
+        </div>`;
+      }).join("");
+
+      refreshTimes();
+      const prayerDone = PRAYERS.filter(p => state.prayers[p.id]).length;
+      document.getElementById("salahCountBadge").textContent = `${prayerDone} / 5`;
+      document.getElementById("salahList").innerHTML = PRAYERS.map(p => {
+        const done = !!state.prayers[p.id];
+        return `<div class="check-row ${done ? "done" : ""}">
+          <div><strong>${p.name}</strong> <span class="tiny">• ${p.time}</span>${p.iqamah ? `<div class="tiny">Iqamah ${p.iqamah}</div>` : ""}</div>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="togglePrayer('${p.id}')">${done ? "Prayed ✓ Undo" : "Log (+25 XP)"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.togglePrep = (id) => {
+      state.prep[id] = !state.prep[id];
+      const count = PREP_ITEMS.filter(i => state.prep[i.id]).length;
+      if (count === 4 && !state.prepBonusGiven) {
+        state.prepBonusGiven = true;
+        addXP(20, "Ready for Salah!");
+        animateAvatar("celebrate");
+      } else {
+        saveState();
+      }
+      renderHome();
+    };
+
+    window.togglePrayer = (id) => {
+      if (state.prayers[id]) {
+        delete state.prayers[id];
+        const lost = state.allPrayersBonusGiven ? 75 : 25;
+        state.allPrayersBonusGiven = false;
+        addXP(-lost, "Check-in undone");
+        renderHome();
+        return;
+      }
+      state.prayers[id] = true;
+      addXP(25, `${id.toUpperCase()} logged`);
+      animateAvatar("celebrate");
+      const done = PRAYERS.filter(p => state.prayers[p.id]).length;
+      if (done === 5 && !state.allPrayersBonusGiven) {
+        state.allPrayersBonusGiven = true;
+        addXP(50, "All 5 Salah Complete!");
+      }
+      renderHome();
+    };
+
+    function renderTasbih() {
+      const phrase = TASBIH_PHRASES[state.tasbihIndex];
+      document.getElementById("tasbihPhrases").innerHTML = TASBIH_PHRASES.map((p, idx) =>
+        `<button type="button" class="btn btn-sm ${idx === state.tasbihIndex ? "btn-primary" : ""}" onclick="selectPhrase(${idx})">${p.name} (${p.target})</button>`
+      ).join("");
+      document.getElementById("tasbihArabic").textContent = phrase.ar;
+      document.getElementById("tasbihCount").textContent = state.tasbihCount;
+      document.getElementById("tasbihTarget").textContent = `${phrase.name} • ${state.tasbihCount} / ${phrase.target}`;
+      const pct = Math.min(1, state.tasbihCount / phrase.target);
+      document.getElementById("tasbihRingProgress").style.strokeDashoffset = String(289 * (1 - pct));
+      document.getElementById("tasbihStats").textContent = `Today: ${state.tasbihToday} taps • Total: ${state.tasbihTotal} taps`;
+      document.getElementById("tasbihSoundToggle").textContent = state.tasbihSound ? "🔊 Sound: On" : "🔇 Sound: Off";
+    }
+
+    window.selectPhrase = (idx) => {
+      state.tasbihIndex = idx;
+      state.tasbihCount = 0;
+      saveState();
+      renderTasbih();
+    };
+
+    function countTasbih(step = 1) {
+      const phrase = TASBIH_PHRASES[state.tasbihIndex];
+      playClickSound();
+      if (navigator.vibrate) try { navigator.vibrate(20); } catch {}
+      const remainingCap = Math.max(0, 300 - state.tasbihToday);
+      const xpGain = Math.min(step, remainingCap);
+      state.tasbihToday += step;
+      state.tasbihTotal += step;
+      state.tasbihCount += step;
+      if (xpGain > 0) state.xp += xpGain;
+
+      if (state.tasbihCount >= phrase.target) {
+        state.tasbihCount = 0;
+        state.tasbihIndex = (state.tasbihIndex + 1) % TASBIH_PHRASES.length;
+        toast(`${phrase.name} complete! +10 XP bonus`);
+        state.xp += 10;
+      }
+      saveState();
+      updateHeader();
+      renderTasbih();
+      animateAvatar("bounce");
+    }
+
+    function renderQuran() {
+      const pct = Math.min(100, (state.quranPage / 604) * 100);
+      document.getElementById("quranPageBadge").textContent = `${state.quranPage} / 604`;
+      document.getElementById("quranProgressBar").style.width = `${pct}%`;
+      document.getElementById("quranPercent").textContent = `${pct.toFixed(1)}% complete`;
+      const logEl = document.getElementById("quranLog");
+      if (!state.quranLog.length) {
+        logEl.innerHTML = `<div class="tiny">No pages logged yet. Tap "+1 Page Read" after reading on QuranLink!</div>`;
+      } else {
+        logEl.innerHTML = state.quranLog.slice(0, 8).map(entry =>
+          `<div class="check-row"><span>Page ${entry.page}</span><span class="badge badge-gold">+30 XP</span></div>`
+        ).join("");
+      }
+    }
+
+    let readerPage = null;
+    const pageCache = {};
+
+    function nextUnread() {
+      return Math.min(604, state.quranPage + 1);
+    }
+
+    async function showPage(n) {
+      readerPage = Math.max(1, Math.min(604, Math.round(n)));
+      const wanted = readerPage;
+      const status = document.getElementById("readerStatus");
+      const box = document.getElementById("readerText");
+      document.getElementById("readerTitle").textContent = `Quran Page ${wanted}`;
+      document.getElementById("readerPrevBtn").disabled = wanted === 1;
+      document.getElementById("readerNextBtn").disabled = wanted === 604;
+      box.textContent = "";
+      status.textContent = "Loading…";
+      try {
+        if (!pageCache[wanted]) {
+          const res = await fetch(`https://api.alquran.cloud/v1/page/${wanted}/quran-uthmani`);
+          if (!res.ok) throw new Error(res.status);
+          pageCache[wanted] = (await res.json()).data.ayahs;
+        }
+        if (wanted !== readerPage) return; // user already moved on
+        let surah = null;
+        pageCache[wanted].forEach(a => {
+          if (a.surah.number !== surah) {
+            surah = a.surah.number;
+            const h = document.createElement("div");
+            h.className = "badge badge-gold";
+            h.style.cssText = "display:flex; justify-content:center; font-size:1.1rem;";
+            h.textContent = a.surah.name;
+            box.appendChild(h);
+          }
+          box.append(`${a.text} ﴿${a.numberInSurah.toLocaleString("ar-EG")}﴾ `);
+        });
+        status.textContent = "";
+      } catch {
+        if (wanted !== readerPage) return;
+        status.textContent = "Couldn't load this page. Check your connection, then tap “My next page” to retry.";
+      }
+    }
+
+    function renderAdhkar() {
+      const mode = state.adhkarMode;
+      document.getElementById("adhkarMorningTab").className = `btn ${mode === "morning" ? "btn-primary" : ""}`;
+      document.getElementById("adhkarNightTab").className = `btn ${mode === "night" ? "btn-primary" : ""}`;
+      const list = ADHKAR_DATA[mode];
+      document.getElementById("adhkarList").innerHTML = list.map(item => {
+        const cur = state.adhkarCounts[item.id] || 0;
+        const done = cur >= item.target;
+        return `<div class="card">
+          <div class="between" style="margin-bottom:6px;">
+            <h3>${item.title}</h3>
+            <span class="badge ${done ? "badge-gold" : ""}">${cur} / ${item.target}</span>
+          </div>
+          <div class="arabic" style="margin:6px 0;">${item.ar}</div>
+          <p class="tiny" style="margin-bottom:10px;">${item.en}</p>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="tapAdhkar('${item.id}', ${item.target})">${done ? "Completed ✓" : "Tap to Count (+5 XP)"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.tapAdhkar = (id, target) => {
+      const cur = state.adhkarCounts[id] || 0;
+      if (cur >= target) return;
+      state.adhkarCounts[id] = cur + 1;
+      if (cur >= (state.adhkarPaid[id] || 0)) {
+        state.adhkarPaid[id] = cur + 1;
+        addXP(5, cur + 1 >= target ? "Dhikr complete!" : "Dhikr counted");
+      } else {
+        saveState();
+      }
+      animateAvatar("bounce");
+      renderAdhkar();
+    };
+
+    function renderRanks() {
+      const board = MOCK_LEADERS.map(l => ({ ...l, isMe: false }));
+      board.push({
+        name: state.name || "You",
+        quote: state.quote || "",
+        xp: state.xp,
+        silhouette: state.silhouette,
+        palette: state.palette,
+        look: state,
+        isMe: true
+      });
+      board.sort((a, b) => b.xp - a.xp);
+      const myIdx = board.findIndex(p => p.isMe);
+      document.getElementById("myRankBadge").textContent = `Rank #${myIdx + 1}`;
+      document.getElementById("rankList").innerHTML = board.map((p, idx) => {
+        const pal = PALETTES.find(x => x.id === p.palette) || PALETTES[0];
+        return `<div class="rank-row ${p.isMe ? "me" : ""}">
+          <div class="row">
+            <strong style="width:22px;">${idx + 1}</strong>
+            <div class="avatar-stage sm" style="background:${p.isMe ? avatarBg(pal, state.pattern) : pal.bg};">${avatarSVG(p.silhouette, pal.fg, p.look)}</div>
+            <div>
+              <strong>${esc(p.name)} ${p.isMe ? "(You)" : ""}</strong>
+              <div class="tiny">${esc(p.quote || "")}</div>
+            </div>
+          </div>
+          <span class="badge badge-gold">${p.xp} XP</span>
+        </div>`;
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      window.scrollTo(0, 0);
+      if (tab === "home") renderHome();
+      if (tab === "tasbih") renderTasbih();
+      if (tab === "play") { renderFun(); renderGarden(); renderQuiz(); drawGame(); }
+      else stopGame();
+      if (tab === "quran") { renderQuran(); showPage(readerPage || nextUnread()); }
+      if (tab === "adhkar") renderAdhkar();
+      if (tab === "ranks") renderRanks();
+      if (tab === "plus") {
+        document.getElementById("autoDeleteSelect").value = state.autoDeleteDays;
+        updateHeader();
+        document.getElementById("methodSelect").value = state.method;
+        document.getElementById("asrSelect").value = state.hanafi ? "hanafi" : "standard";
+      }
+    }
+
+    function openLock() {
+      lockSeconds = 300;
+      lockTapCount = 0;
+      document.getElementById("lockTasbihCount").textContent = "0";
+      document.getElementById("lockOverlay").classList.remove("hidden");
+      updateLockTimer();
+      clearInterval(lockInterval);
+      const endsAt = Date.now() + 300000;
+      lockInterval = setInterval(() => {
+        lockSeconds = Math.round((endsAt - Date.now()) / 1000);
+        updateLockTimer();
+        if (lockSeconds <= 0) {
+          closeLock();
+          addXP(30, "Focus timer completed!");
+        }
+      }, 1000);
+    }
+
+    function updateLockTimer() {
+      const m = String(Math.floor(Math.max(0, lockSeconds) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, lockSeconds) % 60).padStart(2, "0");
+      document.getElementById("lockTimer").textContent = `${m}:${s}`;
+    }
+
+    function closeLock() {
+      clearInterval(lockInterval);
+      document.getElementById("lockOverlay").classList.add("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("onboarding").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      updateHeader();
+      switchTab("home");
+      saveState();
+      checkAlert();
+    }
+
+    // Event Bindings
+    const canvas = document.getElementById("gameCanvas");
+    const point = e => {
+      const box = canvas.getBoundingClientRect();
+      moveBasket((e.clientX - box.left) * 300 / box.width);
+    };
+    canvas.addEventListener("pointerdown", point);
+    canvas.addEventListener("pointermove", point);
+    document.getElementById("gameStartBtn").addEventListener("click", startGame);
+    document.addEventListener("keydown", e => {
+      if (!game.on || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      moveBasket(game.x + (e.key === "ArrowLeft" ? -30 : 30));
+    });
+
+    document.getElementById("obAvatarPreview").addEventListener("click", () => {
+      const el = document.getElementById("obAvatarPreview");
+      el.classList.remove("anim-wave");
+      void el.offsetWidth;
+      el.classList.add("anim-wave");
+    });
+
+    document.getElementById("obRandomBtn").addEventListener("click", () => {
+      keepTyped();
+      const pick = list => list[Math.floor(Math.random() * list.length)];
+      state.silhouette = pick(SILHOUETTES).id;
+      state.palette = pick(PALETTES).id;
+      state.pattern = pick(PATTERNS).id;
+      // Skin tone and beard stay as chosen
+      ["accent", "face", "glasses", "item", "hat", "pet", "aura"].forEach(k => state[k] = pick(EXTRAS[k].items)[0]);
+      renderOnboarding();
+    });
+
+    document.getElementById("obSaveBtn").addEventListener("click", () => {
+      state.name = document.getElementById("obName").value.trim() || "Ayyad";
+      state.quote = document.getElementById("obQuote").value.trim() || "Consistency over perfection";
+      state.onboarded = true;
+      saveState();
+      enterApp();
+    });
+
+    document.getElementById("obSkipBtn").addEventListener("click", () => {
+      if (state.onboarded && editSnapshot) state = JSON.parse(editSnapshot);
+      state.onboarded = true;
+      saveState();
+      enterApp();
+    });
+
+    document.getElementById("editAvatarBtn").addEventListener("click", () => {
+      editSnapshot = JSON.stringify(state);
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("onboarding").classList.remove("hidden");
+      renderOnboarding();
+    });
+
+    document.getElementById("homeAvatar").addEventListener("click", () => animateAvatar("wave"));
+    document.getElementById("waveBtn").addEventListener("click", () => animateAvatar("wave"));
+    document.getElementById("danceBtn").addEventListener("click", () => animateAvatar("dance"));
+    document.getElementById("triggerLockBtn").addEventListener("click", openLock);
+
+    document.getElementById("tasbihTapBtn").addEventListener("click", () => countTasbih(1));
+    document.getElementById("tasbihReset").addEventListener("click", () => {
+      state.tasbihCount = 0;
+      saveState();
+      renderTasbih();
+    });
+    document.getElementById("tasbihSoundToggle").addEventListener("click", () => {
+      state.tasbihSound = !state.tasbihSound;
+      saveState();
+      renderTasbih();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !document.getElementById("tab-tasbih").classList.contains("hidden")) {
+        e.preventDefault();
+        if (!e.repeat) countTasbih(1);
+      }
+    });
+
+    document.getElementById("quranAddPageBtn").addEventListener("click", () => {
+      if (state.quranPage >= 604) return toast("MashaAllah! All 604 pages read.");
+      state.quranPage += 1;
+      state.quranLog.unshift({ page: state.quranPage, at: Date.now() });
+      addXP(30, `Quran Page ${state.quranPage}`);
+      animateAvatar("sway");
+      renderQuran();
+      showPage(nextUnread());
+    });
+
+    document.getElementById("quranUndoBtn").addEventListener("click", () => {
+      if (state.quranPage <= 0 || state.quranLog[0]?.page !== state.quranPage) return toast("Nothing to undo");
+      state.quranPage -= 1;
+      state.quranLog.shift();
+      addXP(-30, "Page undone");
+      renderQuran();
+      showPage(nextUnread());
+    });
+
+    document.getElementById("quranJumpBtn").addEventListener("click", () => {
+      const typed = document.getElementById("quranJumpInput").value.trim();
+      if (!typed) return toast("Type a page number first");
+      const val = Math.max(0, Math.min(604, Math.round(Number(typed)) || 0));
+      state.quranPage = val;
+      saveState();
+      renderQuran();
+      showPage(nextUnread());
+      toast(`Jumped to page ${val}`);
+    });
+
+    document.getElementById("readerNextBtn").addEventListener("click", () => showPage(readerPage + 1));
+    document.getElementById("readerPrevBtn").addEventListener("click", () => showPage(readerPage - 1));
+    document.getElementById("readerMineBtn").addEventListener("click", () => showPage(nextUnread()));
+
+    document.getElementById("adhkarMorningTab").addEventListener("click", () => {
+      state.adhkarMode = "morning";
+      saveState();
+      renderAdhkar();
+    });
+    document.getElementById("adhkarNightTab").addEventListener("click", () => {
+      state.adhkarMode = "night";
+      saveState();
+      renderAdhkar();
+    });
+    document.getElementById("adhkarResetBtn").addEventListener("click", () => {
+      state.adhkarCounts = {};
+      saveState();
+      renderAdhkar();
+      toast("Adhkar reset for today");
+    });
+
+    document.getElementById("togglePlusBtn").addEventListener("click", () => {
+      state.plus = !state.plus;
+      saveState();
+      updateHeader();
+      toast(state.plus ? "Plus demo on. No charge." : "Plus demo off");
+    });
+    document.getElementById("excusedDayBtn").addEventListener("click", () => {
+      const key = localDay();
+      state.excused[key] = !state.excused[key];
+      updateHeader();
+      saveState();
+    });
+    document.getElementById("alertBtn").addEventListener("click", () => {
+      state.alerts = !state.alerts;
+      saveState();
+      if (state.alerts) {
+        // Sound and permission both need to start from a tap
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx.resume();
+        } catch {}
+        try {
+          if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+        } catch {}
+      }
+      refreshTimes();
+      toast(state.alerts ? "Alerts on. Keep Steadfast open." : "Alerts off");
+      checkAlert();
+    });
+    // After a reload, the first tap turns alert sound back on
+    document.addEventListener("pointerdown", () => {
+      if (!state.alerts) return;
+      try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+    });
+    setInterval(checkAlert, 15000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAlert(); });
+
+    const setPlace = (place, msg) => { state.place = place; saveState(); refreshTimes(); toast(msg); };
+    document.getElementById("methodSelect").addEventListener("change", e => {
+      state.method = e.target.value;
+      saveState();
+      refreshTimes();
+      toast("Method saved");
+    });
+    document.getElementById("asrSelect").addEventListener("change", e => {
+      state.hanafi = e.target.value === "hanafi";
+      saveState();
+      refreshTimes();
+      toast("Asr setting saved");
+    });
+    document.getElementById("useLocationBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return toast("Location isn't available");
+      navigator.geolocation.getCurrentPosition(
+        p => setPlace({ lat: p.coords.latitude, lon: p.coords.longitude }, "Using your location"),
+        () => toast("Couldn't get location")
+      );
+    });
+    document.getElementById("useEdmontonBtn").addEventListener("click", () => setPlace(null, "Using Edmonton"));
+
+    // Keep times current; reload when the date changes so daily check-ins reset
+    setInterval(() => {
+      if (state.todayKey !== localDay()) return location.reload();
+      if (!document.getElementById("tab-home").classList.contains("hidden") && state.onboarded) renderHome();
+    }, 60000);
+
+    document.getElementById("autoDeleteSelect").addEventListener("change", (e) => {
+      state.autoDeleteDays = e.target.value;
+      saveState();
+      toast("Auto-Delete preference saved");
+    });
+
+    document.getElementById("openDeleteModalBtn").addEventListener("click", () => {
+      document.getElementById("deleteModal").classList.remove("hidden");
+    });
+    document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+      document.getElementById("deleteModal").classList.add("hidden");
+    });
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      readerPage = null;
+      document.getElementById("deleteModal").classList.add("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("onboarding").classList.remove("hidden");
+      renderOnboarding();
+      toast("All local data deleted");
+    });
+
+    document.getElementById("lockTasbihBtn").addEventListener("click", () => {
+      lockTapCount++;
+      document.getElementById("lockTasbihCount").textContent = String(lockTapCount);
+      countTasbih(1);
+    });
+    document.getElementById("lockExcusedBtn").addEventListener("click", () => {
+      closeLock();
+      toast("Marked Excused / Traveling (no penalty)");
+    });
+    document.getElementById("lockUnlockEarlyBtn").addEventListener("click", () => {
+      closeLock();
+      addXP(-15, "Unlocked early");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Init
+    if (state.onboarded) {
+      enterApp();
+    } else {
+      document.getElementById("onboarding").classList.remove("hidden");
+      renderOnboarding();
+    }
+  </script>
+</body>
+</html>
+
+<!doctype html>
+<html lang="en">
+Lines 1-2
+.
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Steadfast — Salah, Tasbih & Quran RPG</title>
+  <style>
+    :root {
+      --bg-deep: #022c22;
+      --bg-mid: #064e3b;
+      --bg-card: rgba(6, 78, 59, 0.72);
+      --bg-card-solid: #065f46;
+      --border: rgba(110, 231, 183, 0.22);
+      --text: #ecfdf5;
+      --muted: #a7f3d0;
+      --accent: #10b981;
+      --accent-bright: #34d399;
+      --gold: #f59e0b;
+      --gold-soft: #fde68a;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(16, 185, 129, 0.25), transparent 40%),
+        radial-gradient(circle at 80% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+        linear-gradient(180deg, #064e3b 0%, #022c22 60%, #011f18 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    .geo-pattern {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.07;
+      background-image:
+        linear-gradient(30deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7),
+        linear-gradient(150deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7),
+        linear-gradient(30deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7),
+        linear-gradient(150deg, #6ee7b7 12%, transparent 12.5%, transparent 87%, #6ee7b7 87.5%, #6ee7b7);
+      background-size: 48px 84px;
+      background-position: 0 0, 0 0, 24px 42px, 24px 42px;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 16px 14px 92px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-gold {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.85), rgba(120, 53, 15, 0.38));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1 { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; }
+    h2 { font-size: 1.15rem; font-weight: 700; }
+    h3 { font-size: 0.95rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .tiny { color: var(--muted); font-size: 0.75rem; opacity: 0.85; }
+    .gold-text { color: var(--gold-soft); }
+
+    .row { display: flex; align-items: center; gap: 10px; }
+    .between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(16, 185, 129, 0.18);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border-color: rgba(110, 231, 183, 0.5);
+      color: #022c22;
+      font-weight: 800;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      border-color: rgba(253, 230, 138, 0.6);
+      color: #1f1300;
+      font-weight: 800;
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 10px; }
+    .btn-pill { border-radius: 999px; }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 44, 34, 0.75);
+      color: var(--text);
+      outline: none;
+    }
+    .input:focus { border-color: var(--accent-bright); }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--muted);
+      border: 1px solid rgba(110, 231, 183, 0.25);
+    }
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--gold-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Animated Avatar */
+    .avatar-stage {
+      width: 96px;
+      height: 96px;
+      border-radius: 26px;
+      display: grid;
+      place-items: center;
+      position: relative;
+      border: 2px solid rgba(253, 230, 138, 0.45);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+      flex-shrink: 0;
+      cursor: pointer;
+      user-select: none;
+      overflow: hidden;
+    }
+    .avatar-stage.sm { width: 46px; height: 46px; border-radius: 14px; border-width: 1.5px; }
+    .avatar-svg {
+      width: 76%;
+      height: 76%;
+      animation: avatarBob 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .avatar-stage.anim-bounce .avatar-svg { animation: avatarBounce 0.45s ease; }
+    .avatar-stage.anim-celebrate .avatar-svg { animation: avatarCelebrate 0.65s ease; }
+    .avatar-stage.anim-sway .avatar-svg { animation: avatarSway 0.65s ease; }
+    .avatar-stage.anim-wave .avatar-svg { animation: avatarWave 0.7s ease; }
+
+    @keyframes avatarBob {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-4px) scale(1.03); }
+    }
+    @keyframes avatarBounce {
+      0% { transform: scale(1); }
+      35% { transform: translateY(-10px) scale(1.1); }
+      65% { transform: translateY(2px) scale(0.95); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    @keyframes avatarCelebrate {
+      0% { transform: translateY(0) rotate(0deg) scale(1); }
+      25% { transform: translateY(-14px) rotate(-8deg) scale(1.12); }
+      55% { transform: translateY(-10px) rotate(8deg) scale(1.12); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    @keyframes avatarSway {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-9deg); }
+      75% { transform: rotate(9deg); }
+    }
+    @keyframes avatarWave {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      20% { transform: rotate(-12deg) scale(1.08); }
+      45% { transform: rotate(12deg) scale(1.08); }
+      70% { transform: rotate(-8deg) scale(1.04); }
+    }
+
+    .av-pet { transform-box: fill-box; transform-origin: center bottom; animation: petHop 1.6s ease-in-out infinite; }
+    @keyframes petHop { 50% { transform: translateY(-3px) rotate(8deg); } }
+    .avatar-stage.anim-dance .avatar-svg { animation: avatarDance 1.6s ease-in-out; }
+    @keyframes avatarDance {
+      15% { transform: translateX(-9px) rotate(-14deg); }
+      30% { transform: translateX(9px) rotate(14deg); }
+      45% { transform: translateY(-12px) scale(1.1); }
+      60% { transform: rotateY(360deg); }
+      80% { transform: translateX(-6px) rotate(-10deg); }
+    }
+    @media (prefers-reduced-motion: reduce) { .av-pet, .avatar-stage.anim-dance .avatar-svg { animation: none !important; } }
+
+    /* Moving character parts */
+    .av-body, .av-head, .av-arm, .av-eyes, .av-star {
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .av-body { transform-origin: center bottom; animation: avBreathe 2.4s ease-in-out infinite; }
+    .av-head { transform-origin: center bottom; animation: avLook 5s ease-in-out infinite; }
+    .av-eyes { animation: avBlink 4s infinite; }
+    .av-arm  { transform-origin: left bottom; animation: avIdleWave 4.5s ease-in-out infinite; }
+    .av-star { animation: avTwinkle 1.8s ease-in-out infinite; }
+    .avatar-stage.anim-wave .av-arm,
+    .avatar-stage.anim-celebrate .av-arm { animation: avBigWave 0.7s ease-in-out; }
+
+    @keyframes avBreathe { 50% { transform: scale(1.04, 1.07); } }
+    @keyframes avLook {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-7deg); }
+      70% { transform: rotate(7deg); }
+    }
+    @keyframes avBlink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    @keyframes avIdleWave {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      68% { transform: rotate(-28deg); }
+      76% { transform: rotate(12deg); }
+      84% { transform: rotate(-22deg); }
+    }
+    @keyframes avBigWave {
+      0%, 100% { transform: rotate(0deg); }
+      20%, 60% { transform: rotate(-40deg); }
+      40%, 80% { transform: rotate(18deg); }
+    }
+    @keyframes avTwinkle { 50% { transform: scale(0.5); opacity: 0.4; } }
+
+    @media (prefers-reduced-motion: reduce) {
+      .av-body, .av-head, .av-arm, .av-eyes, .av-star,
+      .avatar-stage .av-arm { animation: none !important; }
+      .avatar-svg,
+      .avatar-stage.anim-bounce .avatar-svg,
+      .avatar-stage.anim-celebrate .avatar-svg,
+      .avatar-stage.anim-sway .avatar-svg,
+      .avatar-stage.anim-wave .avatar-svg {
+        animation: none !important;
+      }
+    }
+
+    /* Checklist & Prayer Rows */
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(2, 44, 34, 0.52);
+      border: 1px solid rgba(110, 231, 183, 0.14);
+      gap: 10px;
+    }
+    .check-row.done {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+
+    /* Tasbih Circle Button */
+    .tasbih-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 10px 0 4px;
+    }
+    .tasbih-btn {
+      position: relative;
+      width: 224px;
+      height: 224px;
+      border-radius: 999px;
+      border: 3px solid rgba(52, 211, 153, 0.65);
+      background: radial-gradient(circle at 35% 30%, #059669, #064e3b 65%, #022c22 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      box-shadow:
+        0 0 0 8px rgba(16, 185, 129, 0.12),
+        0 18px 36px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+    .tasbih-btn:active {
+      transform: scale(0.95);
+    }
+    .tasbih-btn * {
+      pointer-events: none;
+    }
+    .tasbih-ring {
+      position: absolute;
+      inset: 6px;
+      width: calc(100% - 12px);
+      height: calc(100% - 12px);
+      transform: rotate(-90deg);
+    }
+    .tasbih-ar {
+      font-size: 1.45rem;
+      font-weight: 700;
+      direction: rtl;
+      margin-bottom: 4px;
+      color: var(--gold-soft);
+    }
+    .tasbih-count {
+      font-size: 2.8rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .tasbih-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Progress Bar */
+    .progress {
+      width: 100%;
+      height: 10px;
+      background: rgba(2, 44, 34, 0.8);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(110, 231, 183, 0.18);
+    }
+    .progress > div {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #f59e0b);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(2, 44, 34, 0.94);
+      border-top: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 2px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .nav-btn .ico { font-size: 1.1rem; line-height: 1; }
+    .nav-btn.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: var(--text);
+    }
+
+    /* Views & Overlays */
+    .hidden { display: none !important; }
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(180deg, #064e3b 0%, #022c22 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(1, 20, 15, 0.8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 90;
+      background: #065f46;
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+    }
+    .rank-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(2, 44, 34, 0.55);
+      border: 1px solid rgba(110, 231, 183, 0.14);
+      gap: 10px;
+    }
+    .rank-row.me {
+      background: rgba(16, 185, 129, 0.24);
+      border-color: rgba(245, 158, 11, 0.55);
+    }
+    .arabic {
+      direction: rtl;
+      font-size: 1.25rem;
+      line-height: 1.8;
+      color: var(--gold-soft);
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <div class="geo-pattern"></div>
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ONBOARDING SCREEN -->
+  <div id="onboarding" class="app-shell hidden">
+    <div class="card card-gold" style="text-align:center;">
+      <div class="badge badge-gold" style="margin-bottom:8px;">🌙 Steadfast • Edmonton</div>
+      <h1>Customize Your Character</h1>
+      <p class="muted" style="margin-top:6px;">Pick your look, proper name, and personal quote before starting your daily Salah &amp; Tasbih journey.</p>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:center; margin-bottom:14px;">
+        <div id="obAvatarPreview" class="avatar-stage" title="Tap to wave"></div>
+      </div>
+
+      <div class="stack">
+        <div>
+          <label class="tiny" for="obName">Nickname / Display Name</label>
+          <input id="obName" class="input" type="text" maxlength="24" placeholder="e.g., Ayyad, Yusuf T., Amina S." />
+          <div class="wrap" style="margin-top:6px;" id="nameSuggestions"></div>
+        </div>
+
+        <div>
+          <label class="tiny" for="obQuote">Personal Quote / Intention</label>
+          <input id="obQuote" class="input" type="text" maxlength="60" placeholder="e.g., Consistency over perfection" />
+        </div>
+
+        <div>
+          <div class="tiny" style="margin-bottom:6px;">Character Silhouette</div>
+          <div class="wrap" id="obSilhouettes"></div>
+        </div>
+
+        <div>
+          <div class="tiny" style="margin-bottom:6px;">Color Palette</div>
+          <div class="wrap" id="obPalettes"></div>
+        </div>
+
+        <div>
+          <div class="tiny" style="margin-bottom:6px;">Background Pattern</div>
+          <div class="wrap" id="obPatterns"></div>
+        </div>
+
+        <div id="obExtras" class="stack"></div>
+        <button id="obRandomBtn" type="button" class="btn">🎲 Surprise Me</button>
+
+        <button id="obSaveBtn" type="button" class="btn btn-primary" style="margin-top:6px; width:100%;">Start My Journey</button>
+        <button id="obSkipBtn" type="button" class="btn btn-sm" style="width:100%;">Skip for now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN APP -->
+  <div id="mainApp" class="app-shell hidden">
+    <!-- Top Header -->
+    <div class="between" style="margin-bottom:12px;">
+      <div>
+        <div class="row" style="gap:6px;">
+          <h2 style="letter-spacing:-0.01em;">Steadfast</h2>
+          <span id="plusBadge" class="badge badge-gold hidden">★ Plus</span>
+        </div>
+        <div class="tiny" id="headerSub">Edmonton • ISNA Method</div>
+      </div>
+      <div class="row" style="gap:6px;">
+        <span class="badge badge-gold" id="xpBadge">0 XP</span>
+        <span class="badge" id="streakBadge">🔥 0d</span>
+      </div>
+    </div>
+
+    <!-- TAB: HOME -->
+    <section id="tab-home" class="tab-view">
+      <div class="card card-gold">
+        <div class="row" style="align-items:flex-start;">
+          <div id="homeAvatar" class="avatar-stage" title="Tap to animate"></div>
+          <div style="flex:1; min-width:0;">
+            <div class="between">
+              <h2 id="homeName">Traveler</h2>
+              <button id="editAvatarBtn" type="button" class="btn btn-sm">Edit</button>
+            </div>
+            <p class="muted" id="homeQuote" style="margin-top:4px; font-style:italic;">"Consistency over perfection"</p>
+            <div class="wrap" style="margin-top:8px;">
+              <span class="badge" id="tierBadge">Seeker</span>
+              <span class="badge badge-gold hidden" id="readyBadge">Ready for Salah ✨</span>
+              <button id="waveBtn" type="button" class="btn btn-sm">👋 Wave</button>
+              <button id="danceBtn" type="button" class="btn btn-sm">💃 Dance</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Next Prayer sky -->
+      <div class="card" id="skyCard">
+        <div style="position:relative; height:54px;" aria-hidden="true">
+          <span id="skyOrb" style="position:absolute; font-size:1.8rem; line-height:1;"></span>
+        </div>
+        <div class="tiny">Next Salah</div>
+        <h2 id="nextPrayerName">—</h2>
+        <div class="gold-text" id="countdownLine" style="font-weight:800;"></div>
+        <div class="tiny" id="sunriseLine"></div>
+        <button id="triggerLockBtn" type="button" class="btn btn-gold btn-sm" style="width:100%; margin-top:10px;">⏳ 5-Min Focus Timer</button>
+        <button id="alertBtn" type="button" class="btn btn-sm" style="width:100%; margin-top:8px;"></button>
+        <div class="tiny" style="margin-top:6px;">Keep Steadfast open for alerts. It can't lock your phone.</div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <h3 id="levelTitle">Level 1</h3>
+          <span class="tiny" id="levelNext"></span>
+        </div>
+        <div class="progress" style="margin-top:8px;"><div id="levelBar" style="width:0%"></div></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:10px;">🎯 Today's Quests</h3>
+        <div id="questList" class="stack"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h3>📅 This Week</h3>
+          <button id="excusedDayBtn" type="button" class="btn btn-sm"></button>
+        </div>
+        <div id="weekStrip" style="display:grid; grid-template-columns:repeat(7,1fr); gap:6px; text-align:center;"></div>
+        <p class="tiny" id="weekNote" style="margin-top:8px;"></p>
+      </div>
+
+      <!-- Getting Ready for Salah -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div>
+            <h3>Getting Ready for Salah</h3>
+            <div class="tiny">Complete all 4 for +20 XP &amp; Ready badge</div>
+          </div>
+          <span class="badge" id="prepProgressBadge">0 / 4</span>
+        </div>
+        <div id="prepList" class="stack"></div>
+      </div>
+
+      <!-- Daily 5 Prayers -->
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <div>
+            <h3>Daily Salah Check-In</h3>
+            <div class="tiny">+25 XP per prayer • Bonus for all 5</div>
+          </div>
+          <span class="badge" id="salahCountBadge">0 / 5</span>
+        </div>
+        <div id="salahList" class="stack"></div>
+      </div>
+    </section>
+
+    <section id="tab-play" class="tab-view hidden">
+      <div class="card card-gold" style="text-align:center;">
+        <div class="between">
+          <h3>🌙 Date Catch</h3>
+          <span class="badge badge-gold" id="gameBest">Best 0</span>
+        </div>
+        <p class="tiny" style="margin:4px 0 8px;">Slide to catch dates 🌴 and stars ⭐. Dodge rocks 🪨. 30 seconds! Score 25 for +10 XP once a day.</p>
+        <canvas id="gameCanvas" width="300" height="360" style="width:100%; max-width:300px; border-radius:14px; background:#011f18; touch-action:none;" aria-label="Date Catch game. Use arrow keys or slide to move."></canvas>
+        <button id="gameStartBtn" type="button" class="btn btn-gold" style="width:100%; margin-top:8px;">▶ Play</button>
+      </div>
+      <div class="card card-gold" style="text-align:center;">
+        <h3>🌴 Your Garden</h3>
+        <div class="tiny">Grows with every 50 XP. Tap a plant!</div>
+        <div id="garden" style="display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-top:10px; font-size:1.7rem;"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h3>🧠 Quick Quiz</h3>
+          <span class="badge" id="quizScore"></span>
+        </div>
+        <p id="quizQ" style="margin-bottom:10px;"></p>
+        <div id="quizChoices" class="wrap"></div>
+        <p id="quizMsg" class="tiny" aria-live="polite" style="margin-top:8px;"></p>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:10px;">
+          <h3>🏅 Badges</h3>
+          <span class="badge" id="badgeCount"></span>
+        </div>
+        <div id="badgeGrid" style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;"></div>
+      </div>
+
+    </section>
+
+    <!-- TAB: TASBIH -->
+    <section id="tab-tasbih" class="tab-view hidden">
+      <div class="card" style="text-align:center;">
+        <h2>Interactive Tasbih</h2>
+        <p class="tiny" style="margin-top:4px;">Tap the circle or press Space • +1 XP/tap (daily cap: 300 XP)</p>
+        <div class="wrap" style="justify-content:center; margin-top:12px;" id="tasbihPhrases"></div>
+
+        <div class="tasbih-wrap">
+          <button id="tasbihTapBtn" type="button" class="tasbih-btn" aria-label="Tap Tasbih">
+            <svg class="tasbih-ring" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="4" />
+              <circle id="tasbihRingProgress" cx="50" cy="50" r="46" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289" />
+            </svg>
+            <div id="tasbihArabic" class="tasbih-ar">سُبْحَانَ اللَّهِ</div>
+            <div id="tasbihCount" class="tasbih-count">0</div>
+            <div id="tasbihTarget" class="tasbih-label">SubhanAllah • 0 / 33</div>
+          </button>
+
+          <div class="wrap" style="justify-content:center;">
+            <button id="tasbihReset" type="button" class="btn btn-sm">Reset</button>
+            <button id="tasbihSoundToggle" type="button" class="btn btn-sm">🔊 Sound: On</button>
+          </div>
+          <div class="tiny" id="tasbihStats">Today: 0 taps • Total: 0 taps</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: QURAN -->
+    <section id="tab-quran" class="tab-view hidden">
+      <div class="card card-gold">
+        <div class="between">
+          <div>
+            <h2>Quran Reading Tracker</h2>
+            <p class="tiny" style="margin-top:3px;">Every page read earns <strong class="gold-text">+30 XP</strong></p>
+          </div>
+          <span class="badge badge-gold" id="quranPageBadge">0 / 604</span>
+        </div>
+        <div class="progress" style="margin:12px 0 8px;">
+          <div id="quranProgressBar" style="width:0%"></div>
+        </div>
+        <div class="between">
+          <span class="tiny" id="quranPercent">0.0% complete</span>
+          <a href="https://www.quranlink.org/" target="_blank" rel="noopener noreferrer" class="btn btn-gold btn-sm" style="text-decoration:none;">📖 Read on QuranLink</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row" style="justify-content:space-between; flex-wrap:wrap;">
+          <button id="quranAddPageBtn" type="button" class="btn btn-primary" style="flex:1;">+1 Page Read (+30 XP)</button>
+          <button id="quranUndoBtn" type="button" class="btn">Undo</button>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <input id="quranJumpInput" class="input" type="number" min="0" max="604" placeholder="Jump to page (0–604)" />
+          <button id="quranJumpBtn" type="button" class="btn btn-sm">Go</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom:8px;">
+          <h3 id="readerTitle">Quran Page</h3>
+          <button id="readerMineBtn" type="button" class="btn btn-sm">My next page</button>
+        </div>
+        <div id="readerStatus" class="tiny" aria-live="polite"></div>
+        <div id="readerText" class="arabic" lang="ar" style="font-size:1.6rem; line-height:2.4; text-align:justify;"></div>
+        <div class="between" style="margin-top:12px;">
+          <button id="readerNextBtn" type="button" class="btn btn-sm">◀ Next</button>
+          <button id="readerPrevBtn" type="button" class="btn btn-sm">Previous ▶</button>
+        </div>
+        <div class="tiny" style="margin-top:8px;">Uthmani text from alquran.cloud • needs internet</div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:8px;">Recent Reading Log</h3>
+        <div id="quranLog" class="stack">
+          <div class="tiny">No pages logged yet. Tap "+1 Page Read" after reading on QuranLink!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: ADHKAR -->
+    <section id="tab-adhkar" class="tab-view hidden">
+      <div class="card">
+        <div class="between">
+          <h2>Morning &amp; Night Adhkar</h2>
+          <button id="adhkarResetBtn" type="button" class="btn btn-sm">Reset Today</button>
+        </div>
+        <div class="row" style="margin-top:10px;">
+          <button id="adhkarMorningTab" type="button" class="btn btn-primary" style="flex:1;">☀️ Morning</button>
+          <button id="adhkarNightTab" type="button" class="btn" style="flex:1;">🌙 Night</button>
+        </div>
+      </div>
+      <div id="adhkarList" class="stack"></div>
+    </section>
+
+    <!-- TAB: RANKS -->
+    <section id="tab-ranks" class="tab-view hidden">
+      <div class="card card-gold">
+        <div class="between">
+          <div>
+            <h2>Practice League</h2>
+            <p class="tiny" style="margin-top:2px;">Other players are samples, not real people</p>
+          </div>
+          <span class="badge badge-gold" id="myRankBadge">Rank #—</span>
+        </div>
+      </div>
+      <div id="rankList" class="stack"></div>
+    </section>
+
+    <!-- TAB: PLUS & PRIVACY -->
+    <section id="tab-plus" class="tab-view hidden">
+      <div class="card card-gold">
+        <div class="between">
+          <div>
+            <h2>Steadfast Plus</h2>
+            <p class="muted" style="margin-top:4px;">Support development for just <strong>$0.99/year</strong>. Core Salah, Tasbih &amp; Focus Timer stay free forever.</p>
+          </div>
+          <span class="badge badge-gold">$0.99/yr</span>
+        </div>
+        <div class="tiny" style="margin-top:12px;">Planned features:</div>
+        <ul class="muted" style="margin:4px 0 12px; padding-left:18px; line-height:1.6;">
+          <li>4 monthly Streak Shields (travel/illness)</li>
+          <li>Unlimited Private Friend &amp; Family Circles</li>
+          <li>Exclusive geometric themes &amp; avatar auras</li>
+          <li>Yearly prayer consistency heatmap</li>
+        </ul>
+        <button id="togglePlusBtn" type="button" class="btn btn-gold" style="width:100%;">Get Plus $0.99/year (demo)</button>
+        <p class="tiny" style="margin-top:8px;">Payments aren't set up yet. This only shows the Plus badge.</p>
+      </div>
+
+      <div class="card">
+        <h3>Prayer Time Settings</h3>
+        <label class="tiny" for="methodSelect">Calculation method</label>
+        <select id="methodSelect" class="input" style="margin:6px 0 12px;">
+          <option value="mwl">Muslim World League (18° / 17°)</option>
+          <option value="isna">ISNA (15° / 15°)</option>
+        </select>
+        <label class="tiny" for="asrSelect">Asr calculation</label>
+        <select id="asrSelect" class="input" style="margin:6px 0 12px;">
+          <option value="standard">Standard (Shafi'i, Maliki, Hanbali)</option>
+          <option value="hanafi">Hanafi</option>
+        </select>
+        <div class="wrap">
+          <button id="useLocationBtn" type="button" class="btn btn-sm">📍 Use my location</button>
+          <button id="useEdmontonBtn" type="button" class="btn btn-sm">Use Edmonton</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>About Our Information</h3>
+        <p class="tiny" style="margin-top:6px; line-height:1.6;">Prayer times are calculated on your device using the method chosen above, with an angle-based rule for long summer twilight. Iqamah ranges are a one-week snapshot from Dec 30, 2026, not a live mosque feed. Mosques may differ by a few minutes or more, so check with your local masjid.<br><br>Quran text is loaded from alquran.cloud. Adhkar shown are short forms or opening phrases; check a trusted book or scholar for full wording.</p>
+      </div>
+
+      <div class="card">
+        <h3>Privacy &amp; Auto-Delete</h3>
+        <p class="tiny" style="margin:4px 0 10px;">Your progress is saved on this device only. Opening a Quran page requests it from alquran.cloud.</p>
+        <label class="tiny" for="autoDeleteSelect">Auto-Delete Inactive Data</label>
+        <select id="autoDeleteSelect" class="input" style="margin:6px 0 12px;">
+          <option value="off">Off (Keep until I delete)</option>
+          <option value="7">After 7 days of inactivity</option>
+          <option value="30">After 30 days of inactivity</option>
+        </select>
+        <button id="openDeleteModalBtn" type="button" class="btn btn-danger" style="width:100%;">🗑️ Delete My Data / Reset Account</button>
+      </div>
+    </section>
+  </div>
+
+  <!-- 5-MINUTE SALAH LOCK OVERLAY -->
+  <div id="lockOverlay" class="overlay hidden">
+    <div style="width:100%; max-width:420px; text-align:center;">
+      <div class="badge badge-gold" style="margin-bottom:10px;">⏳ Focus Timer</div>
+      <h1 id="lockPrayerTitle">Time for Asr</h1>
+      <div id="lockTimer" style="font-size:3.6rem; font-weight:900; margin:12px 0; color:#fde68a; letter-spacing:2px;">05:00</div>
+      <p class="muted" style="margin-bottom:16px;">Pause distractions for 5 minutes after Adhan. Do Dhikr below while you prepare.</p>
+
+      <div class="card" style="margin-bottom:14px;">
+        <div class="tasbih-wrap" style="padding:4px 0;">
+          <button id="lockTasbihBtn" type="button" class="btn btn-primary btn-pill" style="padding:16px 32px; font-size:1.1rem;">
+            Tap Tasbih (<span id="lockTasbihCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <div class="wrap" style="justify-content:center;">
+        <button id="lockExcusedBtn" type="button" class="btn btn-sm">✈️ Excused / Travel</button>
+        <button id="lockUnlockEarlyBtn" type="button" class="btn btn-danger btn-sm">End Early (-15 XP)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRM MODAL -->
+  <div id="deleteModal" class="modal-backdrop hidden">
+    <div class="card" style="width:100%; max-width:360px; text-align:center;">
+      <h2>Delete All Local Data?</h2>
+      <p class="muted" style="margin:8px 0 16px;">This resets your avatar, XP, prayers, Tasbih, Quran pages, and Adhkar back to zero.</p>
+      <div class="row">
+        <button id="cancelDeleteBtn" type="button" class="btn" style="flex:1;">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="btn btn-danger" style="flex:1;">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="home"><span class="ico">🏠</span>Home</button>
+      <button type="button" class="nav-btn" data-tab="play"><span class="ico">🎮</span>Play</button>
+      <button type="button" class="nav-btn" data-tab="tasbih"><span class="ico">📿</span>Tasbih</button>
+      <button type="button" class="nav-btn" data-tab="quran"><span class="ico">📖</span>Quran</button>
+      <button type="button" class="nav-btn" data-tab="adhkar"><span class="ico">🤲</span>Adhkar</button>
+      <button type="button" class="nav-btn" data-tab="ranks"><span class="ico">🏆</span>Ranks</button>
+      <button type="button" class="nav-btn" data-tab="plus"><span class="ico">⚙️</span>Plus</button>
+    </div>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "steadfast_rpg_v3";
+
+    const SILHOUETTES = [
+      { id: "hoodie", label: "Hoodie", icon: "🧥" },
+      { id: "thobe", label: "Thobe", icon: "🕌" },
+      { id: "abaya", label: "Abaya", icon: "🌙" },
+      { id: "hijab", label: "Hijab", icon: "✨" },
+      { id: "kufi", label: "Kufi", icon: "🧢" },
+      { id: "crescent", label: "Crescent", icon: "☪️" }
+    ];
+
+    const PALETTES = [
+      { id: "emerald", label: "Emerald", bg: "linear-gradient(135deg,#059669,#022c22)", fg: "#ecfdf5" },
+      { id: "midnight", label: "Midnight", bg: "linear-gradient(135deg,#1e3a8a,#0f172a)", fg: "#e0f2fe" },
+      { id: "gold", label: "Sand Gold", bg: "linear-gradient(135deg,#d97706,#451a03)", fg: "#fef3c7" },
+      { id: "teal", label: "Deep Teal", bg: "linear-gradient(135deg,#0d9488,#042f2e)", fg: "#ccfbf1" },
+      { id: "slate", label: "Slate", bg: "linear-gradient(135deg,#475569,#0f172a)", fg: "#f1f5f9" },
+      { id: "plum", label: "Plum", bg: "linear-gradient(135deg,#7e22ce,#2e1065)", fg: "#f3e8ff" },
+      { id: "rose", label: "Rose", bg: "linear-gradient(135deg,#be185d,#4c0519)", fg: "#ffe4e6" },
+      { id: "sky", label: "Sky", bg: "linear-gradient(135deg,#0284c7,#082f49)", fg: "#e0f2fe" }
+    ];
+
+    const PATTERNS = [
+      { id: "solid", label: "Clean" },
+      { id: "stars", label: "Stars" },
+      { id: "tile", label: "Tile" },
+      { id: "glow", label: "Glow" }
+    ];
+
+    const EXTRAS = {
+      skin:    { title: "Skin Tone", items: [["match","Match palette"],["light","Light"],["tan","Tan"],["brown","Brown"],["deep","Deep"]] },
+      accent:  { title: "Headwear Color", items: [["yellow","Gold"],["white","White"],["rose","Rose"],["sky","Sky"],["black","Black"]] },
+      face:    { title: "Expression", items: [["smile","Smile"],["grin","Big Grin"],["calm","Calm"],["wink","Wink"],["stars","Star Eyes"],["tongue","Silly"]] },
+      glasses: { title: "Glasses", items: [["none","None"],["round","Round"],["square","Square"],["shades","Cool Shades"]] },
+      beard:   { title: "Beard", items: [["none","None"],["short","Short"],["full","Full"]] },
+      hat:     { title: "Fun Hat", items: [["none","None"],["crown","Crown"],["party","Party"],["grad","Graduate"]] },
+      pet:     { title: "Pet Buddy", items: [["none","None"],["cat","Cat"],["bird","Bird"],["turtle","Turtle"]] },
+      aura:    { title: "Sparkle Effect", items: [["none","None"],["sparkles","Sparkles"],["hearts","Hearts"],["moons","Moons"]] },
+      item:    { title: "Holding", items: [["none","Nothing"],["tasbih","Tasbih"],["book","Book"]] }
+    };
+    const SKINS = { light: "#f5d6ba", tan: "#d9a577", brown: "#a96f45", deep: "#6b4229" };
+    const ACCENTS = { yellow: "#fde68a", white: "#ffffff", rose: "#fda4af", sky: "#7dd3fc", black: "#111827" };
+
+    const PROPER_NAMES = ["Yusuf T.", "Amina S.", "Bilal H.", "Maryam A.", "Omar K.", "Fatima R.", "Tariq M."];
+
+    const PRAYERS = [
+      { id: "fajr", name: "Fajr", time: "6:12 AM" },
+      { id: "dhuhr", name: "Dhuhr", time: "12:34 PM" },
+      { id: "asr", name: "Asr", time: "2:24 PM" },
+      { id: "maghrib", name: "Maghrib", time: "4:29 PM" },
+      { id: "isha", name: "Isha", time: "6:15 PM" }
+    ];
+
+    // Prayer times: ISNA (Fajr and Isha 15°), standard solar-position formulas
+    const EDMONTON = { lat: 53.5461, lon: -113.4938 };
+    const rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+
+    // Edmonton uses a fixed UTC-6 (Alberta Time), even if the device's time-zone data is old
+    function utcOffset(date, place) {
+      return place ? -date.getTimezoneOffset() / 60 : -6;
+    }
+
+    // Iqamah ranges as supplied on Dec 30, 2026. Mosques change these, so they expire after a week.
+    const IQAMAH = { fajr: "7:50 – 8:09 AM", dhuhr: "1:48 – 2:00 PM", asr: "3:19 – 4:00 PM", maghrib: "5:27 – 5:31 PM", isha: "7:38 – 7:45 PM" };
+    const showIqamah = date => !state.place && !state.hanafi && date >= new Date(2026, 11, 30) && date < new Date(2027, 0, 7);
+    const METHODS = {
+      mwl:  { name: "Muslim World League", fajr: 18, isha: 17, dhuhrAdd: 1, maghribAdd: 2 },
+      isna: { name: "ISNA", fajr: 15, isha: 15, dhuhrAdd: 0, maghribAdd: 0 }
+    };
+
+    function prayerTimes(date, place, hanafi, method = state.method) {
+      const m = METHODS[method] || METHODS.mwl;
+      const { lat, lon } = place || EDMONTON;
+      const offset = utcOffset(date, place);
+      const d = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12) / 86400000 + 2440587.5 - 2451545 - lon / 360;
+      const g = rad(357.529 + 0.98560028 * d);
+      const q = 280.459 + 0.98564736 * d;
+      const L = rad(q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+      const e = rad(23.439 - 0.00000036 * d);
+      const decl = Math.asin(Math.sin(e) * Math.sin(L));
+      const ra = deg(Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L))) / 15;
+      const eqt = ((q / 15 - ra) % 24 + 36) % 24 - 12;
+      const noon = 12 + offset - lon / 15 - eqt;
+      // Hours from noon until the sun reaches this altitude (null if it never does)
+      const span = alt => {
+        const c = (Math.sin(rad(alt)) - Math.sin(rad(lat)) * Math.sin(decl)) / (Math.cos(rad(lat)) * Math.cos(decl));
+        return Math.abs(c) > 1 ? null : deg(Math.acos(c)) / 15;
+      };
+      const day = span(-0.833);
+      if (day === null) return null;
+      const sunrise = noon - day, sunset = noon + day;
+      // High-latitude rule (angle based) for Edmonton summers
+      const night = 24 - 2 * day;
+      const twilight = angle => {
+        const limit = night * angle / 60, tw = span(-angle);
+        return tw === null ? limit : Math.min(tw - day, limit);
+      };
+      const asr = span(deg(Math.atan(1 / ((hanafi ? 2 : 1) + Math.tan(Math.abs(rad(lat) - decl))))));
+      return { fajr: sunrise - twilight(m.fajr), sunrise, dhuhr: noon + m.dhuhrAdd / 60, asr: noon + asr, maghrib: sunset + m.maghribAdd / 60, isha: sunset + twilight(m.isha) };
+    }
+
+    function clock(hours) {
+      const m = Math.round(hours * 60) % 1440;
+      return `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, "0")} ${m < 720 ? "AM" : "PM"}`;
+    }
+
+    function placeNow() {
+      const now = new Date();
+      // Shift so the UTC fields read as the wall clock at the chosen place
+      const wall = new Date(now.getTime() + utcOffset(now, state.place) * 3600000);
+      return {
+        date: new Date(wall.getUTCFullYear(), wall.getUTCMonth(), wall.getUTCDate(), 12),
+        hours: wall.getUTCHours() + wall.getUTCMinutes() / 60
+      };
+    }
+
+    // Sky colour and sun or moon position follow the calculated times
+    function paintSky(t, hours) {
+      const skies = [[t.fajr, "#0b1026,#1e1b4b"], [t.sunrise, "#312e81,#9a3412"], [t.asr, "#075985,#115e59"],
+        [t.maghrib, "#92400e,#7c2d12"], [t.isha, "#581c87,#1e1b4b"], [99, "#0b1026,#1e1b4b"]];
+      document.getElementById("skyCard").style.background = `linear-gradient(160deg,${skies.find(k => hours < k[0])[1]})`;
+      const dayLength = t.maghrib - t.sunrise;
+      const isDay = hours >= t.sunrise && hours < t.maghrib;
+      const progress = isDay ? (hours - t.sunrise) / dayLength : ((hours - t.maghrib + 24) % 24) / (24 - dayLength);
+      const orb = document.getElementById("skyOrb");
+      orb.textContent = isDay ? "☀️" : "🌙";
+      orb.style.left = `${progress * 88}%`;
+      orb.style.bottom = `${Math.sin(progress * Math.PI) * 24}px`;
+    }
+
+    function refreshTimes() {
+      const { date, hours } = placeNow();
+      const t = prayerTimes(date, state.place, state.hanafi);
+      PRAYERS.forEach(p => {
+        p.time = t ? clock(t[p.id]) : "—";
+        p.iqamah = showIqamah(date) ? IQAMAH[p.id] : "";
+      });
+      let next = t && PRAYERS.find(p => t[p.id] > hours);
+      let label = next ? `${next.name} • ${next.time}` : "—";
+      let until = next ? t[next.id] - hours : null;
+      if (t && !next) {
+        const tomorrow = prayerTimes(new Date(date.getTime() + 86400000), state.place, state.hanafi);
+        next = PRAYERS[0];
+        until = tomorrow.fajr + 24 - hours;
+        label = `Fajr • ${clock(tomorrow.fajr)} (tomorrow)`;
+      }
+      document.getElementById("nextPrayerName").textContent = label;
+      const mins = until === null ? null : Math.max(1, Math.round(until * 60));
+      document.getElementById("countdownLine").textContent = mins === null ? "" : `in ${mins >= 60 ? `${Math.floor(mins / 60)}h ` : ""}${mins % 60}m`;
+      if (t) paintSky(t, hours);
+      document.getElementById("sunriseLine").textContent = t ? `Sunrise ${clock(t.sunrise)}` : "Times can't be calculated here";
+      // Don't rename a timer that's already on screen
+      if (document.getElementById("lockOverlay").classList.contains("hidden")) {
+        document.getElementById("lockPrayerTitle").textContent = next ? `Preparing for ${next.name}` : "Focus time";
+      }
+      document.getElementById("alertBtn").textContent = state.alerts ? "🔔 Prayer alerts: On" : "🔕 Prayer alerts: Off";
+      document.getElementById("headerSub").textContent = `${state.place ? "Your location" : "Edmonton"} • ${(METHODS[state.method] || METHODS.mwl).name}`;
+    }
+
+    const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+
+    const PREP_ITEMS = [
+      { id: "wudu", label: "Performed Wudu" },
+      { id: "clean", label: "Clean Space / Clothes" },
+      { id: "qibla", label: "Facing Qibla" },
+      { id: "niyyah", label: "Set Intention (Niyyah)" }
+    ];
+
+    const TASBIH_PHRASES = [
+      { id: "subhan", name: "SubhanAllah", ar: "سُبْحَانَ اللَّهِ", target: 33 },
+      { id: "alhamd", name: "Alhamdulillah", ar: "الْحَمْدُ لِلَّهِ", target: 33 },
+      { id: "akbar", name: "Allahu Akbar", ar: "اللَّهُ أَكْبَرُ", target: 34 }
+    ];
+
+    const ADHKAR_DATA = {
+      morning: [
+        { id: "m1", title: "Morning Remembrance (opening)", ar: "أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ", en: "We have reached the morning and all sovereignty belongs to Allah.", target: 1 },
+        { id: "m2", title: "Istighfar", ar: "أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ", en: "I seek forgiveness from Allah and repent to Him.", target: 3 },
+        { id: "m3", title: "Protection (opening)", ar: "بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ", en: "In the name of Allah, with whose name nothing can cause harm.", target: 3 },
+        { id: "m4", title: "Contentment", ar: "رَضِيتُ بِاللَّهِ رَبًّا وَبِالْإِسْلَامِ دِينًا", en: "I am pleased with Allah as my Lord and Islam as my religion.", target: 3 }
+      ],
+      night: [
+        { id: "n1", title: "Evening Remembrance (opening)", ar: "أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ", en: "We have reached the evening and all sovereignty belongs to Allah.", target: 1 },
+        { id: "n2", title: "Sleep Dua", ar: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا", en: "In Your name, O Allah, I die and I live.", target: 1 },
+        { id: "n3", title: "Tasbih Fatimah", ar: "سُبْحَانَ اللَّهِ (33) • الْحَمْدُ لِلَّهِ (33) • اللَّهُ أَكْبَرُ (34)", en: "Glorify, praise, and magnify Allah before sleep.", target: 1 },
+        { id: "n4", title: "Forgiveness", ar: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", en: "O Allah, You are Pardoning and love pardon, so pardon me.", target: 3 }
+      ]
+    };
+
+    const MOCK_LEADERS = [
+      { name: "Yusuf T.", quote: "Fajr sets the tone", xp: 640, silhouette: "thobe", palette: "emerald" },
+      { name: "Amina S.", quote: "One page at a time", xp: 520, silhouette: "hijab", palette: "teal" },
+      { name: "Bilal H.", quote: "Dhikr keeps the heart calm", xp: 410, silhouette: "kufi", palette: "midnight" },
+      { name: "Maryam A.", quote: "Steadfast every day", xp: 330, silhouette: "abaya", palette: "gold" },
+      { name: "Omar K.", quote: "Small deeds last", xp: 240, silhouette: "hoodie", palette: "slate" },
+      { name: "Fatima R.", quote: "Never miss a prayer", xp: 180, silhouette: "crescent", palette: "emerald" },
+      { name: "Tariq M.", quote: "Consistency > perfection", xp: 95, silhouette: "thobe", palette: "midnight" }
+    ];
+
+    function localDay(d = new Date()) {
+      const two = n => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`;
+    }
+
+    function defaultState() {
+      return {
+        onboarded: false,
+        name: "Ayyad",
+        quote: "Consistency over perfection",
+        silhouette: "hoodie",
+        palette: "emerald",
+        pattern: "stars",
+        hat: "none", pet: "none", aura: "none",
+        skin: "match", accent: "yellow", face: "smile", glasses: "none", beard: "none", item: "none",
+        xp: 0,
+        streak: 0,
+        history: {},
+        excused: {},
+        plus: false,
+        autoDeleteDays: "off",
+        lastActive: Date.now(),
+        todayKey: localDay(),
+        prayers: {},
+        prep: {},
+        prepBonusGiven: false,
+        allPrayersBonusGiven: false,
+        tasbihIndex: 0,
+        tasbihCount: 0,
+        tasbihToday: 0,
+        tasbihTotal: 0,
+        tasbihSound: true,
+        quranPage: 0,
+        quranLog: [],
+        adhkarMode: "morning",
+        adhkarCounts: {},
+        adhkarPaid: {},
+        quests: {},
+        badges: {},
+        quizDone: {},
+        gameBest: 0,
+        gameRewardDay: "",
+        place: null,
+        hanafi: false,
+        method: "mwl",
+        alerts: false,
+        lastAlert: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = Object.assign(defaultState(), JSON.parse(raw));
+        // Auto-delete check
+        if (parsed.autoDeleteDays !== "off") {
+          const days = Number(parsed.autoDeleteDays);
+          if (days > 0 && Date.now() - (parsed.lastActive || Date.now()) > days * 86400000) {
+            localStorage.removeItem(STORAGE_KEY);
+            return defaultState();
+          }
+        }
+        // Reset daily trackers on a new day
+        const today = localDay();
+        if (parsed.todayKey !== today) {
+          parsed.todayKey = today;
+          parsed.prayers = {};
+          parsed.prep = {};
+          parsed.prepBonusGiven = false;
+          parsed.allPrayersBonusGiven = false;
+          parsed.tasbihToday = 0;
+          parsed.adhkarCounts = {};
+          parsed.adhkarPaid = {};
+          parsed.quests = {};
+          parsed.quizDone = {};
+        }
+        parsed.lastActive = Date.now();
+        return parsed;
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let editSnapshot = null;
+    let audioCtx = null;
+    let lockInterval = null;
+    let lockSeconds = 300;
+    let lockTapCount = 0;
+
+    function saveState() {
+      state.lastActive = Date.now();
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2000);
+    }
+
+    function playClickSound() {
+      if (!state.tasbihSound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = 520;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch {}
+    }
+
+    function avatarSVG(silhouette, fg = "#ecfdf5", look = {}) {
+      const accent = ACCENTS[look.accent] || ACCENTS.yellow;
+      const skin = SKINS[look.skin] || fg;
+      const ink = look.skin === "deep" ? "#fff7ed" : "#064e3b";
+      if (silhouette === "crescent") {
+        return `<svg class="avatar-svg" viewBox="0 0 64 64" fill="none">
+          <path d="M40 12a22 22 0 1 0 12 36 18 18 0 1 1-12-36Z" fill="${fg}" opacity="0.95"/>
+          <circle class="av-star" cx="43" cy="22" r="3" fill="#fde68a"/>
+        </svg>`;
+      }
+      const head = `<circle cx="32" cy="22" r="10" fill="${skin}" opacity="0.95"/>`;
+      let body = `<path d="M16 54c0-10 7-16 16-16s16 6 16 16" fill="${fg}" opacity="0.92"/>`;
+      let top = "";
+      if (silhouette === "kufi") top = `<path d="M22 19c1-6 19-6 20 0H22Z" fill="${accent}"/>`;
+      if (silhouette === "hijab") top = `<path d="M19 26c0-10 6-15 13-15s13 5 13 15c0 8-3 13-5 15H24c-2-2-5-7-5-15Z" fill="${accent}" opacity="0.4"/>`;
+      if (silhouette === "thobe") body = `<path d="M18 56l4-19h20l4 19H18Z" fill="${fg}" opacity="0.94"/><path d="M32 37v10" stroke="#065f46" stroke-width="2"/>`;
+      if (silhouette === "abaya") body = `<path d="M14 56l8-20h20l8 20H14Z" fill="${fg}" opacity="0.9"/>`;
+      if (silhouette === "hoodie") top = `<path d="M20 26c0-8 5-13 12-13s12 5 12 13" stroke="${accent}" stroke-width="2.5" opacity="0.7"/>`;
+      const eyes = look.face === "calm"
+        ? `<g stroke="${ink}" stroke-width="1.2" stroke-linecap="round"><path d="M27 23q1.5 1.5 3 0"/><path d="M34 23q1.5 1.5 3 0"/></g>`
+        : `<g class="av-eyes" fill="${ink}"><circle cx="28.5" cy="23" r="1.6"/><circle cx="35.5" cy="23" r="1.6"/></g>`;
+      const star = x => `<text fill="#fbbf24" class="av-star" x="${x}" y="25.5" font-size="7" text-anchor="middle">⭐</text>`;
+      const faceEyes = look.face === "wink"
+        ? `<circle cx="28.5" cy="23" r="1.6" fill="${ink}"/><path d="M34 23q1.5 1.5 3 0" stroke="${ink}" stroke-width="1.2" stroke-linecap="round"/>`
+        : look.face === "stars" ? star(28.5) + star(35.5) : eyes;
+      const beard = look.beard === "short" ? `<path d="M25 27q7 10 14 0q-1 8-7 8t-7-8Z" fill="#3f2a1d"/>`
+        : look.beard === "full" ? `<path d="M22.5 24q2 18 9.5 18t9.5-18q-3 6-9.5 6t-9.5-6Z" fill="#3f2a1d"/>` : "";
+      // Light mouth line so it stays visible on top of a beard
+      const mouthInk = beard ? "#fff7ed" : ink;
+      const smile = look.face === "grin"
+        ? `<path d="M28 27h8q-4 6-8 0Z" fill="${mouthInk}"/>`
+        : `<path d="M29 27q3 2.5 6 0" stroke="${mouthInk}" stroke-width="1.2" stroke-linecap="round"/>`;
+      const tongue = look.face === "tongue" ? `<path d="M30.5 28.3h3v1.7a1.5 1.5 0 0 1-3 0Z" fill="#fb7185"/>` : "";
+      const glasses = look.glasses === "shades"
+        ? `<g fill="#111827"><rect x="24.5" y="20.5" width="7" height="5" rx="2"/><rect x="32.5" y="20.5" width="7" height="5" rx="2"/><rect x="31" y="21.5" width="2" height="1"/></g>`
+        : look.glasses === "round"
+        ? `<g stroke="${ink}" stroke-width="0.9"><circle cx="28.5" cy="23" r="3.2"/><circle cx="35.5" cy="23" r="3.2"/><path d="M31.7 23h0.6"/></g>`
+        : look.glasses === "square"
+        ? `<g stroke="${ink}" stroke-width="0.9"><rect x="25.3" y="20.5" width="6" height="5"/><rect x="32.7" y="20.5" width="6" height="5"/><path d="M31.3 22.5h1.4"/></g>` : "";
+      const held = look.item === "tasbih"
+        ? `<circle cx="14" cy="47" r="6" stroke="${accent}" stroke-width="2.6" stroke-dasharray="0.1 3.6" stroke-linecap="round"/><path d="M14 53v6" stroke="${accent}" stroke-width="1.5"/>`
+        : look.item === "book"
+        ? `<rect x="7" y="42" width="13" height="16" rx="2" fill="#14532d" stroke="${accent}" stroke-width="1.5"/><circle cx="13.5" cy="50" r="2.5" fill="${accent}"/>` : "";
+      const arm = `<g class="av-arm"><path d="M45 45L54 34" stroke="${fg}" stroke-width="4.5" stroke-linecap="round"/><circle cx="54.5" cy="33" r="3.2" fill="${skin}"/></g>`;
+      const hat = look.hat === "crown" ? `<path d="M24 14l-1-9 5 4 4-6 4 6 5-4-1 9Z" fill="#fbbf24"/>`
+        : look.hat === "party" ? `<path d="M26 14l6-13 6 13Z" fill="#f472b6"/><circle cx="32" cy="2" r="2" fill="#fde68a"/>`
+        : look.hat === "grad" ? `<path d="M20 10l12-5 12 5-12 5Z" fill="#111827"/><path d="M42 11v7" stroke="#fbbf24" stroke-width="1.2"/>` : "";
+      const emoji = (cls, x, y, size, icon) => `<text fill="#fde68a" class="${cls}" x="${x}" y="${y}" font-size="${size}" text-anchor="middle">${icon}</text>`;
+      const pets = { cat: "🐱", bird: "🐦", turtle: "🐢" };
+      const pet = pets[look.pet] ? emoji("av-pet", 54, 61, 13, pets[look.pet]) : "";
+      const auras = { sparkles: "✨", hearts: "💚", moons: "🌙" };
+      const aura = auras[look.aura]
+        ? [[9, 14], [55, 11], [8, 34]].map(([x, y]) => emoji("av-star", x, y, 8, auras[look.aura])).join("") : "";
+      // Hijab drape sits behind the face; other headwear sits over it
+      const behind = silhouette === "hijab" ? top : "";
+      const over = silhouette === "hijab" ? "" : top;
+      return `<svg class="avatar-svg" viewBox="0 0 64 64" fill="none"><g class="av-body">${body}</g>${arm}<g class="av-head">${behind}${head}${beard}${faceEyes}${smile}${tongue}${glasses}${over}${hat}</g>${held}${pet}${aura}</svg>`;
+    }
+
+    function avatarBg(pal, pattern) {
+      const layers = {
+        stars: "radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1.6px) 0 0/19px 19px, ",
+        tile: "repeating-linear-gradient(45deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 12px), repeating-linear-gradient(-45deg, rgba(255,255,255,0.12) 0 2px, transparent 2px 12px), ",
+        glow: "radial-gradient(circle, rgba(253,230,138,0.6), transparent 68%), "
+      };
+      return (layers[pattern] || "") + pal.bg;
+    }
+
+    function applyAvatar(el, silhouette, paletteId) {
+      const pal = PALETTES.find(p => p.id === paletteId) || PALETTES[0];
+      el.style.background = avatarBg(pal, state.pattern);
+      const key = [silhouette, paletteId, ...Object.keys(EXTRAS).map(k => state[k])].join("|");
+      if (el.dataset.look === key) return;
+      el.dataset.look = key;
+      el.innerHTML = avatarSVG(silhouette, pal.fg, state);
+    }
+
+    function animateAvatar(type = "bounce") {
+      const el = document.getElementById("homeAvatar");
+      if (!el) return;
+      el.classList.remove("anim-bounce", "anim-celebrate", "anim-sway", "anim-wave", "anim-dance");
+      void el.offsetWidth;
+      el.classList.add("anim-" + type);
+      clearTimeout(el._animTimer);
+      el._animTimer = setTimeout(() => el.classList.remove("anim-" + type), type === "dance" ? 1600 : 750);
+    }
+
+    function getTier(xp) {
+      if (xp >= 1000) return "Guardian";
+      if (xp >= 600) return "Luminary";
+      if (xp >= 300) return "Steadfast";
+      if (xp >= 100) return "Traveler";
+      return "Seeker";
+    }
+
+    function addXP(amount, reason) {
+      state.xp = Math.max(0, state.xp + amount);
+      saveState();
+      updateHeader();
+      if (reason) toast(`${amount >= 0 ? "+" : ""}${amount} XP • ${reason}`);
+    }
+
+    const LEVELS = [0, 100, 300, 600, 1000];
+    const prayedToday = () => Object.values(state.prayers).filter(Boolean).length;
+    const pagesToday = () => state.quranLog.filter(e => localDay(new Date(e.at)) === localDay()).length;
+    const QUESTS = [
+      { id: "pray", label: "Log a prayer", goal: 1, now: prayedToday },
+      { id: "dhikr", label: "33 Tasbih taps", goal: 33, now: () => state.tasbihToday },
+      { id: "page", label: "Read a Quran page", goal: 1, now: pagesToday },
+      { id: "adhkar", label: "Count an Adhkar", goal: 1, now: () => Object.keys(state.adhkarCounts).length }
+    ];
+    const BADGES = [
+      { id: "start", icon: "🌱", name: "First Step", has: () => prayedToday() >= 1 },
+      { id: "five", icon: "🌟", name: "All Five", has: () => prayedToday() >= 5 },
+      { id: "dhikr", icon: "📿", name: "100 Dhikr", has: () => state.tasbihTotal >= 100 },
+      { id: "dhikr2", icon: "💎", name: "1000 Dhikr", has: () => state.tasbihTotal >= 1000 },
+      { id: "page", icon: "📖", name: "10 Pages", has: () => state.quranLog.length >= 10 },
+      { id: "quest", icon: "🏆", name: "Quest Sweep", has: () => QUESTS.every(q => state.quests[q.id]) }
+    ];
+
+    function celebrate(message) {
+      setTimeout(() => toast(message), 900);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      for (let i = 0; i < 40; i++) {
+        const bit = document.createElement("div");
+        bit.textContent = ["✨", "⭐", "🌙", "🎉"][i % 4];
+        bit.style.cssText = `position:fixed; top:-30px; left:${Math.random() * 100}vw; z-index:80; pointer-events:none; font-size:${14 + Math.random() * 14}px;`;
+        document.body.appendChild(bit);
+        bit.animate(
+          [{ transform: "translateY(0) rotate(0deg)" }, { transform: `translateY(110vh) rotate(${Math.random() * 540}deg)`, opacity: 0.3 }],
+          { duration: 1400 + Math.random() * 1200, delay: Math.random() * 300, fill: "backwards" }
+        ).onfinish = () => bit.remove();
+      }
+    }
+
+    function checkProgress() {
+      if (!state.onboarded) return;
+      let news = "";
+      QUESTS.forEach(q => {
+        if (!state.quests[q.id] && q.now() >= q.goal) {
+          state.quests[q.id] = true;
+          state.xp += 15;
+          news = `Quest done: ${q.label} (+15 XP)`;
+        }
+      });
+      BADGES.forEach(b => {
+        if (!state.badges[b.id] && b.has()) {
+          state.badges[b.id] = true;
+          news = `${b.icon} Badge unlocked: ${b.name}`;
+        }
+      });
+      if (news) { saveState(); celebrate(news); }
+    }
+
+    function renderFun() {
+      let i = LEVELS.filter(n => state.xp >= n).length - 1;
+      const next = LEVELS[i + 1];
+      document.getElementById("levelTitle").textContent = `Level ${i + 1} • ${getTier(state.xp)}`;
+      document.getElementById("levelNext").textContent = next ? `${next - state.xp} XP to next level` : "Top level";
+      document.getElementById("levelBar").style.width = next ? `${(state.xp - LEVELS[i]) / (next - LEVELS[i]) * 100}%` : "100%";
+      document.getElementById("questList").innerHTML = QUESTS.map(q => {
+        const done = !!state.quests[q.id];
+        return `<div class="check-row ${done ? "done" : ""}"><span>${done ? "✅" : "⬜"} ${q.label}</span>
+          <span class="badge badge-gold">${done ? "+15 XP" : `${Math.min(q.now(), q.goal)} / ${q.goal}`}</span></div>`;
+      }).join("");
+      document.getElementById("badgeCount").textContent = `${BADGES.filter(b => state.badges[b.id]).length} / ${BADGES.length}`;
+      document.getElementById("badgeGrid").innerHTML = BADGES.map(b => {
+        const got = !!state.badges[b.id];
+        return `<div class="check-row" style="display:block; ${got ? "border-color:var(--gold);" : "opacity:0.45;"}">
+          <div style="font-size:1.6rem;">${got ? b.icon : "🔒"}</div><div class="tiny">${b.name}</div></div>`;
+      }).join("");
+    }
+
+    // First choice is the correct one; order is shuffled on screen
+    const QUIZ = [
+      ["How many surahs are in the Quran?", "114", "99", "120"],
+      ["Which surah opens the Quran?", "Al-Fatihah", "Al-Baqarah", "Al-Ikhlas"],
+      ["Which is the longest surah?", "Al-Baqarah", "Yasin", "An-Nisa"],
+      ["Which is the shortest surah?", "Al-Kawthar", "Al-Ikhlas", "An-Nas"],
+      ["How many fard rak'ahs are in Fajr?", "2", "3", "4"],
+      ["How many fard rak'ahs are in Maghrib?", "3", "2", "4"],
+      ["In which month do Muslims fast?", "Ramadan", "Shawwal", "Muharram"],
+      ["Muslims face which structure in prayer?", "The Kaaba", "Al-Aqsa Mosque", "The Prophet's Mosque"]
+    ];
+    const openQuestions = () => QUIZ.map((_, i) => i).filter(i => !state.quizDone[i]);
+    let quizIndex = null;
+
+    function renderQuiz(message = "") {
+      const open = openQuestions();
+      if (!open.includes(quizIndex)) quizIndex = open.length ? open[Math.floor(Math.random() * open.length)] : null;
+      document.getElementById("quizScore").textContent = `${QUIZ.length - open.length} / ${QUIZ.length} today`;
+      document.getElementById("quizMsg").textContent = message;
+      const q = QUIZ[quizIndex];
+      document.getElementById("quizQ").textContent = q ? q[0] : "All done for today. MashaAllah! 🎉";
+      const box = document.getElementById("quizChoices");
+      box.innerHTML = "";
+      if (!q) return;
+      q.slice(1).sort(() => Math.random() - 0.5).forEach(choice => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn btn-sm";
+        btn.textContent = choice;
+        btn.onclick = () => {
+          if (choice !== q[1]) { btn.disabled = true; btn.style.opacity = 0.4; document.getElementById("quizMsg").textContent = "Not quite, try again!"; return; }
+          state.quizDone[quizIndex] = true;
+          addXP(5, "Correct!");
+          renderQuiz(`✅ ${choice} is right.`);
+          renderHome();
+        };
+        box.appendChild(btn);
+      });
+    }
+
+    function renderGarden() {
+      const plants = ["🌱", "🌿", "🌷", "🌻", "🌳", "🌴"];
+      const grown = Math.min(24, Math.floor(state.xp / 50));
+      document.getElementById("garden").innerHTML = Array.from({ length: Math.min(24, Math.max(6, Math.ceil((grown + 1) / 6) * 6)) }, (_, i) =>
+        i < grown
+          ? `<span style="cursor:pointer; display:inline-block;" onclick="this.animate([{transform:'rotate(0)'},{transform:'rotate(-20deg) scale(1.4)'},{transform:'rotate(20deg) scale(1.4)'},{transform:'rotate(0)'}],500)">${plants[i % plants.length]}</span>`
+          : `<span style="opacity:0.3;">·</span>`
+      ).join("");
+    }
+
+    const game = { on: false, x: 150, items: [], score: 0, left: 30, last: 0, spawn: 0, frame: 0 };
+
+    function drawGame() {
+      const c = document.getElementById("gameCanvas").getContext("2d");
+      c.clearRect(0, 0, 300, 360);
+      c.textAlign = "center";
+      c.textBaseline = "middle";
+      c.font = "28px sans-serif";
+      game.items.forEach(i => c.fillText(i.icon, i.x, i.y));
+      c.font = "44px sans-serif";
+      c.fillText("🧺", game.x, 330);
+      c.fillStyle = "#fde68a";
+      c.font = "bold 16px sans-serif";
+      c.fillText(`Score ${game.score}   ⏱ ${Math.ceil(game.left)}`, 150, 18);
+      document.getElementById("gameBest").textContent = `Best ${state.gameBest}`;
+    }
+
+    function stopGame() {
+      game.on = false;
+      cancelAnimationFrame(game.frame);
+      document.getElementById("gameStartBtn").disabled = false;
+    }
+
+    function endGame() {
+      stopGame();
+      const record = game.score > state.gameBest;
+      if (record) state.gameBest = game.score;
+      document.getElementById("gameStartBtn").textContent = "▶ Play again";
+      if (game.score >= 25 && state.gameRewardDay !== localDay()) {
+        state.gameRewardDay = localDay();
+        addXP(10, `Great catching! Score ${game.score}`);
+      } else {
+        saveState();
+        toast(`Time! You scored ${game.score}`);
+      }
+      if (record && game.score > 0) celebrate(`🏆 New best: ${game.score}`);
+      drawGame();
+    }
+
+    function gameLoop(now) {
+      if (!game.on) return;
+      const dt = Math.min(0.05, (now - game.last) / 1000);
+      game.last = now;
+      game.left -= dt;
+      game.spawn -= dt;
+      if (game.spawn <= 0) {
+        const r = Math.random();
+        game.items.push({ x: 20 + Math.random() * 260, y: 30, icon: r < 0.2 ? "🪨" : r < 0.3 ? "⭐" : "🌴" });
+        game.spawn = 0.35 + game.left / 100; // gets faster
+      }
+      game.items.forEach(i => i.y += (130 + (30 - game.left) * 5) * dt);
+      game.items = game.items.filter(i => {
+        if (i.y > 305 && i.y < 345 && Math.abs(i.x - game.x) < 30) {
+          game.score = Math.max(0, game.score + (i.icon === "🪨" ? -3 : i.icon === "⭐" ? 3 : 1));
+          return false;
+        }
+        return i.y < 380;
+      });
+      if (game.left <= 0) { game.left = 0; return endGame(); }
+      drawGame();
+      game.frame = requestAnimationFrame(gameLoop);
+    }
+
+    function startGame() {
+      cancelAnimationFrame(game.frame);
+      Object.assign(game, { on: true, x: 150, items: [], score: 0, left: 30, spawn: 0, last: performance.now() });
+      document.getElementById("gameStartBtn").disabled = true;
+      document.getElementById("gameCanvas").scrollIntoView({ block: "center" });
+      game.frame = requestAnimationFrame(gameLoop);
+    }
+
+    const moveBasket = x => game.x = Math.max(22, Math.min(278, x));
+
+    const daysAgo = n => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return d; };
+
+    // Streak = days in a row with all 5 logged. Excused days pause it, and today never breaks it early.
+    function updateWeek() {
+      if (state.history[state.todayKey] !== prayedToday()) {
+        state.history[state.todayKey] = prayedToday();
+        saveState();
+      }
+      let streak = 0;
+      for (let n = 0; n < 1000; n++) {
+        const key = localDay(daysAgo(n));
+        if (state.history[key] >= 5) streak++;
+        else if (!state.excused[key] && n > 0) break;
+      }
+      state.streak = streak;
+      document.getElementById("weekStrip").innerHTML = [6, 5, 4, 3, 2, 1, 0].map(n => {
+        const d = daysAgo(n), key = localDay(d), count = state.history[key] || 0;
+        const mark = count >= 5 ? "🌟" : state.excused[key] ? "🤍" : count ? `${count}/5` : "·";
+        return `<div class="check-row ${count >= 5 ? "done" : ""}" style="display:block; padding:8px 0; ${n === 0 ? "border-color:var(--gold);" : ""}">
+          <div class="tiny">${d.toLocaleDateString("en", { weekday: "narrow" })}</div><div>${mark}</div></div>`;
+      }).join("");
+      document.getElementById("excusedDayBtn").textContent = state.excused[localDay()] ? "🤍 Excused today ✓" : "Excused today";
+      document.getElementById("weekNote").textContent = streak
+        ? `${streak} day streak. Keep going, one prayer at a time.`
+        : "Every prayer counts. Today is a fresh start.";
+    }
+
+    function chime() {
+      try {
+        [0, 0.35, 0.7].forEach((delay, i) => {
+          const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+          osc.frequency.value = [523, 659, 784][i];
+          gain.gain.value = 0.08;
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + delay);
+          osc.stop(audioCtx.currentTime + delay + 0.3);
+        });
+      } catch {}
+      if (navigator.vibrate) try { navigator.vibrate([300, 150, 300]); } catch {}
+    }
+
+    // Within 5 minutes after a prayer time: notify once, then start the focus timer
+    function checkAlert() {
+      if (!state.alerts || !state.onboarded) return;
+      if (document.getElementById("mainApp").classList.contains("hidden")) return;
+      const { date, hours } = placeNow();
+      const t = prayerTimes(date, state.place, state.hanafi);
+      if (!t) return;
+      const now = Math.round(hours * 60);
+      const due = PRAYERS.find(p => {
+        const late = now - Math.round(t[p.id] * 60);
+        return late >= 0 && late < 5;
+      });
+      if (!due || state.prayers[due.id]) return;
+      const key = `${localDay(date)}:${due.id}`;
+      if (state.lastAlert === key) return;
+      state.lastAlert = key;
+      saveState();
+      try {
+        if (window.Notification && Notification.permission === "granted") {
+          new Notification(`Time for ${due.name}`, { body: "Take 5 minutes to get ready for Salah." });
+        }
+      } catch {} // many phone browsers don't allow this from a web page
+      chime();
+      if (document.getElementById("lockOverlay").classList.contains("hidden")) openLock();
+      document.getElementById("lockPrayerTitle").textContent = `Time for ${due.name}`;
+    }
+
+    function updateHeader() {
+      updateWeek();
+      checkProgress();
+      renderFun();
+      renderGarden();
+      document.getElementById("xpBadge").textContent = `${state.xp} XP`;
+      document.getElementById("streakBadge").textContent = `🔥 ${state.streak}d`;
+      document.getElementById("tierBadge").textContent = getTier(state.xp);
+      document.getElementById("plusBadge").classList.toggle("hidden", !state.plus);
+      document.getElementById("togglePlusBtn").textContent = state.plus ? "✓ Plus demo on (tap to turn off)" : "Get Plus $0.99/year (demo)";
+    }
+
+    function renderOnboarding() {
+      document.getElementById("obName").value = state.name;
+      document.getElementById("obQuote").value = state.quote;
+      applyAvatar(document.getElementById("obAvatarPreview"), state.silhouette, state.palette);
+      renderExtras();
+      document.getElementById("obSaveBtn").textContent = state.onboarded ? "Save changes" : "Start My Journey";
+      document.getElementById("obSkipBtn").textContent = state.onboarded ? "Cancel" : "Skip for now";
+
+      document.getElementById("nameSuggestions").innerHTML = PROPER_NAMES.slice(0, 5).map(n =>
+        `<button type="button" class="btn btn-sm" onclick="document.getElementById('obName').value='${n}'">${n}</button>`
+      ).join("");
+
+      document.getElementById("obSilhouettes").innerHTML = SILHOUETTES.map(s =>
+        `<button type="button" class="btn btn-sm ${state.silhouette === s.id ? "btn-primary" : ""}" onclick="setObField('silhouette','${s.id}')">${s.icon} ${s.label}</button>`
+      ).join("");
+
+      document.getElementById("obPalettes").innerHTML = PALETTES.map(p =>
+        `<button type="button" class="btn btn-sm ${state.palette === p.id ? "btn-primary" : ""}" onclick="setObField('palette','${p.id}')">${p.label}</button>`
+      ).join("");
+
+      document.getElementById("obPatterns").innerHTML = PATTERNS.map(p =>
+        `<button type="button" class="btn btn-sm ${state.pattern === p.id ? "btn-primary" : ""}" onclick="setObField('pattern','${p.id}')">${p.label}</button>`
+      ).join("");
+    }
+
+    function renderExtras() {
+      document.getElementById("obExtras").innerHTML = Object.entries(EXTRAS).map(([key, group]) =>
+        `<div><div class="tiny" style="margin-bottom:6px;">${group.title}</div><div class="wrap">` +
+        group.items.map(([id, label]) =>
+          `<button type="button" class="btn btn-sm ${state[key] === id ? "btn-primary" : ""}" onclick="setObField('${key}','${id}')">${label}</button>`
+        ).join("") + `</div></div>`
+      ).join("");
+    }
+
+    // Keep what's been typed when the editor redraws
+    function keepTyped() {
+      state.name = document.getElementById("obName").value;
+      state.quote = document.getElementById("obQuote").value;
+    }
+
+    window.setObField = (k, v) => {
+      keepTyped();
+      state[k] = v;
+      renderOnboarding();
+    };
+
+    function renderHome() {
+      applyAvatar(document.getElementById("homeAvatar"), state.silhouette, state.palette);
+      renderQuiz(document.getElementById("quizMsg").textContent);
+      document.getElementById("homeName").textContent = state.name || "Traveler";
+      document.getElementById("homeQuote").textContent = `"${state.quote || "Consistency over perfection"}"`;
+
+      const prepDone = PREP_ITEMS.filter(i => state.prep[i.id]).length;
+      document.getElementById("prepProgressBadge").textContent = `${prepDone} / 4`;
+      document.getElementById("readyBadge").classList.toggle("hidden", prepDone < 4);
+
+      document.getElementById("prepList").innerHTML = PREP_ITEMS.map(item => {
+        const done = !!state.prep[item.id];
+        return `<div class="check-row ${done ? "done" : ""}">
+          <span>${done ? "✅" : "⬜"} ${item.label}</span>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="togglePrep('${item.id}')">${done ? "Done" : "Check"}</button>
+        </div>`;
+      }).join("");
+
+      refreshTimes();
+      const prayerDone = PRAYERS.filter(p => state.prayers[p.id]).length;
+      document.getElementById("salahCountBadge").textContent = `${prayerDone} / 5`;
+      document.getElementById("salahList").innerHTML = PRAYERS.map(p => {
+        const done = !!state.prayers[p.id];
+        return `<div class="check-row ${done ? "done" : ""}">
+          <div><strong>${p.name}</strong> <span class="tiny">• ${p.time}</span>${p.iqamah ? `<div class="tiny">Iqamah ${p.iqamah}</div>` : ""}</div>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="togglePrayer('${p.id}')">${done ? "Prayed ✓ Undo" : "Log (+25 XP)"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.togglePrep = (id) => {
+      state.prep[id] = !state.prep[id];
+      const count = PREP_ITEMS.filter(i => state.prep[i.id]).length;
+      if (count === 4 && !state.prepBonusGiven) {
+        state.prepBonusGiven = true;
+        addXP(20, "Ready for Salah!");
+        animateAvatar("celebrate");
+      } else {
+        saveState();
+      }
+      renderHome();
+    };
+
+    window.togglePrayer = (id) => {
+      if (state.prayers[id]) {
+        delete state.prayers[id];
+        const lost = state.allPrayersBonusGiven ? 75 : 25;
+        state.allPrayersBonusGiven = false;
+        addXP(-lost, "Check-in undone");
+        renderHome();
+        return;
+      }
+      state.prayers[id] = true;
+      addXP(25, `${id.toUpperCase()} logged`);
+      animateAvatar("celebrate");
+      const done = PRAYERS.filter(p => state.prayers[p.id]).length;
+      if (done === 5 && !state.allPrayersBonusGiven) {
+        state.allPrayersBonusGiven = true;
+        addXP(50, "All 5 Salah Complete!");
+      }
+      renderHome();
+    };
+
+    function renderTasbih() {
+      const phrase = TASBIH_PHRASES[state.tasbihIndex];
+      document.getElementById("tasbihPhrases").innerHTML = TASBIH_PHRASES.map((p, idx) =>
+        `<button type="button" class="btn btn-sm ${idx === state.tasbihIndex ? "btn-primary" : ""}" onclick="selectPhrase(${idx})">${p.name} (${p.target})</button>`
+      ).join("");
+      document.getElementById("tasbihArabic").textContent = phrase.ar;
+      document.getElementById("tasbihCount").textContent = state.tasbihCount;
+      document.getElementById("tasbihTarget").textContent = `${phrase.name} • ${state.tasbihCount} / ${phrase.target}`;
+      const pct = Math.min(1, state.tasbihCount / phrase.target);
+      document.getElementById("tasbihRingProgress").style.strokeDashoffset = String(289 * (1 - pct));
+      document.getElementById("tasbihStats").textContent = `Today: ${state.tasbihToday} taps • Total: ${state.tasbihTotal} taps`;
+      document.getElementById("tasbihSoundToggle").textContent = state.tasbihSound ? "🔊 Sound: On" : "🔇 Sound: Off";
+    }
+
+    window.selectPhrase = (idx) => {
+      state.tasbihIndex = idx;
+      state.tasbihCount = 0;
+      saveState();
+      renderTasbih();
+    };
+
+    function countTasbih(step = 1) {
+      const phrase = TASBIH_PHRASES[state.tasbihIndex];
+      playClickSound();
+      if (navigator.vibrate) try { navigator.vibrate(20); } catch {}
+      const remainingCap = Math.max(0, 300 - state.tasbihToday);
+      const xpGain = Math.min(step, remainingCap);
+      state.tasbihToday += step;
+      state.tasbihTotal += step;
+      state.tasbihCount += step;
+      if (xpGain > 0) state.xp += xpGain;
+
+      if (state.tasbihCount >= phrase.target) {
+        state.tasbihCount = 0;
+        state.tasbihIndex = (state.tasbihIndex + 1) % TASBIH_PHRASES.length;
+        toast(`${phrase.name} complete! +10 XP bonus`);
+        state.xp += 10;
+      }
+      saveState();
+      updateHeader();
+      renderTasbih();
+      animateAvatar("bounce");
+    }
+
+    function renderQuran() {
+      const pct = Math.min(100, (state.quranPage / 604) * 100);
+      document.getElementById("quranPageBadge").textContent = `${state.quranPage} / 604`;
+      document.getElementById("quranProgressBar").style.width = `${pct}%`;
+      document.getElementById("quranPercent").textContent = `${pct.toFixed(1)}% complete`;
+      const logEl = document.getElementById("quranLog");
+      if (!state.quranLog.length) {
+        logEl.innerHTML = `<div class="tiny">No pages logged yet. Tap "+1 Page Read" after reading on QuranLink!</div>`;
+      } else {
+        logEl.innerHTML = state.quranLog.slice(0, 8).map(entry =>
+          `<div class="check-row"><span>Page ${entry.page}</span><span class="badge badge-gold">+30 XP</span></div>`
+        ).join("");
+      }
+    }
+
+    let readerPage = null;
+    const pageCache = {};
+
+    function nextUnread() {
+      return Math.min(604, state.quranPage + 1);
+    }
+
+    async function showPage(n) {
+      readerPage = Math.max(1, Math.min(604, Math.round(n)));
+      const wanted = readerPage;
+      const status = document.getElementById("readerStatus");
+      const box = document.getElementById("readerText");
+      document.getElementById("readerTitle").textContent = `Quran Page ${wanted}`;
+      document.getElementById("readerPrevBtn").disabled = wanted === 1;
+      document.getElementById("readerNextBtn").disabled = wanted === 604;
+      box.textContent = "";
+      status.textContent = "Loading…";
+      try {
+        if (!pageCache[wanted]) {
+          const res = await fetch(`https://api.alquran.cloud/v1/page/${wanted}/quran-uthmani`);
+          if (!res.ok) throw new Error(res.status);
+          pageCache[wanted] = (await res.json()).data.ayahs;
+        }
+        if (wanted !== readerPage) return; // user already moved on
+        let surah = null;
+        pageCache[wanted].forEach(a => {
+          if (a.surah.number !== surah) {
+            surah = a.surah.number;
+            const h = document.createElement("div");
+            h.className = "badge badge-gold";
+            h.style.cssText = "display:flex; justify-content:center; font-size:1.1rem;";
+            h.textContent = a.surah.name;
+            box.appendChild(h);
+          }
+          box.append(`${a.text} ﴿${a.numberInSurah.toLocaleString("ar-EG")}﴾ `);
+        });
+        status.textContent = "";
+      } catch {
+        if (wanted !== readerPage) return;
+        status.textContent = "Couldn't load this page. Check your connection, then tap “My next page” to retry.";
+      }
+    }
+
+    function renderAdhkar() {
+      const mode = state.adhkarMode;
+      document.getElementById("adhkarMorningTab").className = `btn ${mode === "morning" ? "btn-primary" : ""}`;
+      document.getElementById("adhkarNightTab").className = `btn ${mode === "night" ? "btn-primary" : ""}`;
+      const list = ADHKAR_DATA[mode];
+      document.getElementById("adhkarList").innerHTML = list.map(item => {
+        const cur = state.adhkarCounts[item.id] || 0;
+        const done = cur >= item.target;
+        return `<div class="card">
+          <div class="between" style="margin-bottom:6px;">
+            <h3>${item.title}</h3>
+            <span class="badge ${done ? "badge-gold" : ""}">${cur} / ${item.target}</span>
+          </div>
+          <div class="arabic" style="margin:6px 0;">${item.ar}</div>
+          <p class="tiny" style="margin-bottom:10px;">${item.en}</p>
+          <button type="button" class="btn btn-sm ${done ? "" : "btn-primary"}" onclick="tapAdhkar('${item.id}', ${item.target})">${done ? "Completed ✓" : "Tap to Count (+5 XP)"}</button>
+        </div>`;
+      }).join("");
+    }
+
+    window.tapAdhkar = (id, target) => {
+      const cur = state.adhkarCounts[id] || 0;
+      if (cur >= target) return;
+      state.adhkarCounts[id] = cur + 1;
+      if (cur >= (state.adhkarPaid[id] || 0)) {
+        state.adhkarPaid[id] = cur + 1;
+        addXP(5, cur + 1 >= target ? "Dhikr complete!" : "Dhikr counted");
+      } else {
+        saveState();
+      }
+      animateAvatar("bounce");
+      renderAdhkar();
+    };
+
+    function renderRanks() {
+      const board = MOCK_LEADERS.map(l => ({ ...l, isMe: false }));
+      board.push({
+        name: state.name || "You",
+        quote: state.quote || "",
+        xp: state.xp,
+        silhouette: state.silhouette,
+        palette: state.palette,
+        look: state,
+        isMe: true
+      });
+      board.sort((a, b) => b.xp - a.xp);
+      const myIdx = board.findIndex(p => p.isMe);
+      document.getElementById("myRankBadge").textContent = `Rank #${myIdx + 1}`;
+      document.getElementById("rankList").innerHTML = board.map((p, idx) => {
+        const pal = PALETTES.find(x => x.id === p.palette) || PALETTES[0];
+        return `<div class="rank-row ${p.isMe ? "me" : ""}">
+          <div class="row">
+            <strong style="width:22px;">${idx + 1}</strong>
+            <div class="avatar-stage sm" style="background:${p.isMe ? avatarBg(pal, state.pattern) : pal.bg};">${avatarSVG(p.silhouette, pal.fg, p.look)}</div>
+            <div>
+              <strong>${esc(p.name)} ${p.isMe ? "(You)" : ""}</strong>
+              <div class="tiny">${esc(p.quote || "")}</div>
+            </div>
+          </div>
+          <span class="badge badge-gold">${p.xp} XP</span>
+        </div>`;
+      }).join("");
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
+      document.getElementById(`tab-${tab}`).classList.remove("hidden");
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+      window.scrollTo(0, 0);
+      if (tab === "home") renderHome();
+      if (tab === "tasbih") renderTasbih();
+      if (tab === "play") { renderFun(); renderGarden(); renderQuiz(); drawGame(); }
+      else stopGame();
+      if (tab === "quran") { renderQuran(); showPage(readerPage || nextUnread()); }
+      if (tab === "adhkar") renderAdhkar();
+      if (tab === "ranks") renderRanks();
+      if (tab === "plus") {
+        document.getElementById("autoDeleteSelect").value = state.autoDeleteDays;
+        updateHeader();
+        document.getElementById("methodSelect").value = state.method;
+        document.getElementById("asrSelect").value = state.hanafi ? "hanafi" : "standard";
+      }
+    }
+
+    function openLock() {
+      lockSeconds = 300;
+      lockTapCount = 0;
+      document.getElementById("lockTasbihCount").textContent = "0";
+      document.getElementById("lockOverlay").classList.remove("hidden");
+      updateLockTimer();
+      clearInterval(lockInterval);
+      const endsAt = Date.now() + 300000;
+      lockInterval = setInterval(() => {
+        lockSeconds = Math.round((endsAt - Date.now()) / 1000);
+        updateLockTimer();
+        if (lockSeconds <= 0) {
+          closeLock();
+          addXP(30, "Focus timer completed!");
+        }
+      }, 1000);
+    }
+
+    function updateLockTimer() {
+      const m = String(Math.floor(Math.max(0, lockSeconds) / 60)).padStart(2, "0");
+      const s = String(Math.max(0, lockSeconds) % 60).padStart(2, "0");
+      document.getElementById("lockTimer").textContent = `${m}:${s}`;
+    }
+
+    function closeLock() {
+      clearInterval(lockInterval);
+      document.getElementById("lockOverlay").classList.add("hidden");
+    }
+
+    function enterApp() {
+      document.getElementById("onboarding").classList.add("hidden");
+      document.getElementById("mainApp").classList.remove("hidden");
+      document.getElementById("bottomNav").classList.remove("hidden");
+      updateHeader();
+      switchTab("home");
+      saveState();
+      checkAlert();
+    }
+
+    // Event Bindings
+    const canvas = document.getElementById("gameCanvas");
+    const point = e => {
+      const box = canvas.getBoundingClientRect();
+      moveBasket((e.clientX - box.left) * 300 / box.width);
+    };
+    canvas.addEventListener("pointerdown", point);
+    canvas.addEventListener("pointermove", point);
+    document.getElementById("gameStartBtn").addEventListener("click", startGame);
+    document.addEventListener("keydown", e => {
+      if (!game.on || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+      e.preventDefault();
+      moveBasket(game.x + (e.key === "ArrowLeft" ? -30 : 30));
+    });
+
+    document.getElementById("obAvatarPreview").addEventListener("click", () => {
+      const el = document.getElementById("obAvatarPreview");
+      el.classList.remove("anim-wave");
+      void el.offsetWidth;
+      el.classList.add("anim-wave");
+    });
+
+    document.getElementById("obRandomBtn").addEventListener("click", () => {
+      keepTyped();
+      const pick = list => list[Math.floor(Math.random() * list.length)];
+      state.silhouette = pick(SILHOUETTES).id;
+      state.palette = pick(PALETTES).id;
+      state.pattern = pick(PATTERNS).id;
+      // Skin tone and beard stay as chosen
+      ["accent", "face", "glasses", "item", "hat", "pet", "aura"].forEach(k => state[k] = pick(EXTRAS[k].items)[0]);
+      renderOnboarding();
+    });
+
+    document.getElementById("obSaveBtn").addEventListener("click", () => {
+      state.name = document.getElementById("obName").value.trim() || "Ayyad";
+      state.quote = document.getElementById("obQuote").value.trim() || "Consistency over perfection";
+      state.onboarded = true;
+      saveState();
+      enterApp();
+    });
+
+    document.getElementById("obSkipBtn").addEventListener("click", () => {
+      if (state.onboarded && editSnapshot) state = JSON.parse(editSnapshot);
+      state.onboarded = true;
+      saveState();
+      enterApp();
+    });
+
+    document.getElementById("editAvatarBtn").addEventListener("click", () => {
+      editSnapshot = JSON.stringify(state);
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("onboarding").classList.remove("hidden");
+      renderOnboarding();
+    });
+
+    document.getElementById("homeAvatar").addEventListener("click", () => animateAvatar("wave"));
+    document.getElementById("waveBtn").addEventListener("click", () => animateAvatar("wave"));
+    document.getElementById("danceBtn").addEventListener("click", () => animateAvatar("dance"));
+    document.getElementById("triggerLockBtn").addEventListener("click", openLock);
+
+    document.getElementById("tasbihTapBtn").addEventListener("click", () => countTasbih(1));
+    document.getElementById("tasbihReset").addEventListener("click", () => {
+      state.tasbihCount = 0;
+      saveState();
+      renderTasbih();
+    });
+    document.getElementById("tasbihSoundToggle").addEventListener("click", () => {
+      state.tasbihSound = !state.tasbihSound;
+      saveState();
+      renderTasbih();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && !document.getElementById("tab-tasbih").classList.contains("hidden")) {
+        e.preventDefault();
+        if (!e.repeat) countTasbih(1);
+      }
+    });
+
+    document.getElementById("quranAddPageBtn").addEventListener("click", () => {
+      if (state.quranPage >= 604) return toast("MashaAllah! All 604 pages read.");
+      state.quranPage += 1;
+      state.quranLog.unshift({ page: state.quranPage, at: Date.now() });
+      addXP(30, `Quran Page ${state.quranPage}`);
+      animateAvatar("sway");
+      renderQuran();
+      showPage(nextUnread());
+    });
+
+    document.getElementById("quranUndoBtn").addEventListener("click", () => {
+      if (state.quranPage <= 0 || state.quranLog[0]?.page !== state.quranPage) return toast("Nothing to undo");
+      state.quranPage -= 1;
+      state.quranLog.shift();
+      addXP(-30, "Page undone");
+      renderQuran();
+      showPage(nextUnread());
+    });
+
+    document.getElementById("quranJumpBtn").addEventListener("click", () => {
+      const typed = document.getElementById("quranJumpInput").value.trim();
+      if (!typed) return toast("Type a page number first");
+      const val = Math.max(0, Math.min(604, Math.round(Number(typed)) || 0));
+      state.quranPage = val;
+      saveState();
+      renderQuran();
+      showPage(nextUnread());
+      toast(`Jumped to page ${val}`);
+    });
+
+    document.getElementById("readerNextBtn").addEventListener("click", () => showPage(readerPage + 1));
+    document.getElementById("readerPrevBtn").addEventListener("click", () => showPage(readerPage - 1));
+    document.getElementById("readerMineBtn").addEventListener("click", () => showPage(nextUnread()));
+
+    document.getElementById("adhkarMorningTab").addEventListener("click", () => {
+      state.adhkarMode = "morning";
+      saveState();
+      renderAdhkar();
+    });
+    document.getElementById("adhkarNightTab").addEventListener("click", () => {
+      state.adhkarMode = "night";
+      saveState();
+      renderAdhkar();
+    });
+    document.getElementById("adhkarResetBtn").addEventListener("click", () => {
+      state.adhkarCounts = {};
+      saveState();
+      renderAdhkar();
+      toast("Adhkar reset for today");
+    });
+
+    document.getElementById("togglePlusBtn").addEventListener("click", () => {
+      state.plus = !state.plus;
+      saveState();
+      updateHeader();
+      toast(state.plus ? "Plus demo on. No charge." : "Plus demo off");
+    });
+    document.getElementById("excusedDayBtn").addEventListener("click", () => {
+      const key = localDay();
+      state.excused[key] = !state.excused[key];
+      updateHeader();
+      saveState();
+    });
+    document.getElementById("alertBtn").addEventListener("click", () => {
+      state.alerts = !state.alerts;
+      saveState();
+      if (state.alerts) {
+        // Sound and permission both need to start from a tap
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          audioCtx.resume();
+        } catch {}
+        try {
+          if (window.Notification && Notification.permission === "default") Notification.requestPermission();
+        } catch {}
+      }
+      refreshTimes();
+      toast(state.alerts ? "Alerts on. Keep Steadfast open." : "Alerts off");
+      checkAlert();
+    });
+    // After a reload, the first tap turns alert sound back on
+    document.addEventListener("pointerdown", () => {
+      if (!state.alerts) return;
+      try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {}
+    });
+    setInterval(checkAlert, 15000);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkAlert(); });
+
+    const setPlace = (place, msg) => { state.place = place; saveState(); refreshTimes(); toast(msg); };
+    document.getElementById("methodSelect").addEventListener("change", e => {
+      state.method = e.target.value;
+      saveState();
+      refreshTimes();
+      toast("Method saved");
+    });
+    document.getElementById("asrSelect").addEventListener("change", e => {
+      state.hanafi = e.target.value === "hanafi";
+      saveState();
+      refreshTimes();
+      toast("Asr setting saved");
+    });
+    document.getElementById("useLocationBtn").addEventListener("click", () => {
+      if (!navigator.geolocation) return toast("Location isn't available");
+      navigator.geolocation.getCurrentPosition(
+        p => setPlace({ lat: p.coords.latitude, lon: p.coords.longitude }, "Using your location"),
+        () => toast("Couldn't get location")
+      );
+    });
+    document.getElementById("useEdmontonBtn").addEventListener("click", () => setPlace(null, "Using Edmonton"));
+
+    // Keep times current; reload when the date changes so daily check-ins reset
+    setInterval(() => {
+      if (state.todayKey !== localDay()) return location.reload();
+      if (!document.getElementById("tab-home").classList.contains("hidden") && state.onboarded) renderHome();
+    }, 60000);
+
+    document.getElementById("autoDeleteSelect").addEventListener("change", (e) => {
+      state.autoDeleteDays = e.target.value;
+      saveState();
+      toast("Auto-Delete preference saved");
+    });
+
+    document.getElementById("openDeleteModalBtn").addEventListener("click", () => {
+      document.getElementById("deleteModal").classList.remove("hidden");
+    });
+    document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+      document.getElementById("deleteModal").classList.add("hidden");
+    });
+    document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = defaultState();
+      readerPage = null;
+      document.getElementById("deleteModal").classList.add("hidden");
+      document.getElementById("mainApp").classList.add("hidden");
+      document.getElementById("bottomNav").classList.add("hidden");
+      document.getElementById("onboarding").classList.remove("hidden");
+      renderOnboarding();
+      toast("All local data deleted");
+    });
+
+    document.getElementById("lockTasbihBtn").addEventListener("click", () => {
+      lockTapCount++;
+      document.getElementById("lockTasbihCount").textContent = String(lockTapCount);
+      countTasbih(1);
+    });
+    document.getElementById("lockExcusedBtn").addEventListener("click", () => {
+      closeLock();
+      toast("Marked Excused / Traveling (no penalty)");
+    });
+    document.getElementById("lockUnlockEarlyBtn").addEventListener("click", () => {
+      closeLock();
+      addXP(-15, "Unlocked early");
+    });
+
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    // Init
+    if (state.onboarded) {
+      enterApp();
+    } else {
+      document.getElementById("onboarding").classList.remove("hidden");
+      renderOnboarding();
+    }
+  </script>
+</body>
+</html>
+
